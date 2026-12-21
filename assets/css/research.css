@@ -1,0 +1,260 @@
+/* =========================================================
+   Research 페이지 인터랙티브 스타일 (assets/js/research.js 와 함께 사용)
+   ========================================================= */
+
+/* ---------- 1. 연구 범위: 벤 다이어그램 + 설명 패널 ---------- */
+.rs-scope {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+@media (min-width: 768px) {
+    .rs-scope { grid-template-columns: 3fr 2fr; }
+}
+.rs-venn-wrap svg { width: 100%; max-width: 460px; height: auto; margin: 0 auto; display: block; }
+
+.rs-domain { cursor: pointer; outline: none; }
+.rs-domain circle {
+    fill-opacity: 0.28;
+    stroke-width: 1.3;
+    transition: fill-opacity .25s var(--ease-out), stroke-width .25s var(--ease-out);
+}
+.rs-domain text { transition: opacity .25s var(--ease-out); pointer-events: none; }
+.rs-domain:hover circle,
+.rs-domain:focus-visible circle { fill-opacity: 0.42; stroke-width: 2.5; }
+.rs-domain.is-active circle { fill-opacity: 0.55; stroke-width: 3; }
+.rs-venn.has-active .rs-domain:not(.is-active) circle { fill-opacity: 0.1; }
+.rs-venn.has-active .rs-domain:not(.is-active) text { opacity: 0.45; }
+.rs-domain:focus-visible circle { stroke-dasharray: 5 4; }
+
+.rs-center { cursor: pointer; outline: none; }
+.rs-center circle { transition: r .25s var(--ease-out), stroke-width .25s var(--ease-out); stroke: #fff; stroke-width: 2; }
+.rs-center:hover circle,
+.rs-center:focus-visible circle,
+.rs-center.is-active circle { stroke-width: 4; }
+.rs-center.is-active circle { stroke: #a7f3d0; }
+.rs-center text { pointer-events: none; }
+.rs-pulse { transform-origin: 320px 258px; animation: rs-pulse 2.4s var(--ease-out) infinite; pointer-events: none; }
+@keyframes rs-pulse {
+    0%   { transform: scale(1);   opacity: .55; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+.rs-scope-panel { animation: rs-fade .25s var(--ease-out); }
+.rs-chip {
+    display: inline-flex; align-items: center; gap: .35rem;
+    font-size: 11px; font-weight: 700; padding: .15rem .6rem; border-radius: 9999px;
+    background: #fff; border: 1px solid #e2e8f0; color: #475569;
+}
+.rs-chip-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+
+.rs-link-btn {
+    display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+    padding: .65rem .8rem; border-radius: var(--r-sm); background: #fff; border: 1px solid #e2e8f0;
+    font-size: .875rem; font-weight: 600; color: #1e293b;
+    transition: border-color .2s, background-color .2s, transform .2s;
+}
+.rs-link-btn:hover { border-color: #6ee7b7; background: #f0fdf4; transform: translateX(3px); }
+.rs-link-btn .rs-link-icon {
+    width: 2rem; height: 2rem; flex-shrink: 0; border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    background: #ecfdf5; color: #047857;
+}
+
+/* ---------- 2. 연구 주제 탭 ---------- */
+.rs-tabs {
+    display: grid; grid-template-columns: 1fr; gap: .75rem; margin-bottom: 1.25rem;
+}
+@media (min-width: 768px) { .rs-tabs { grid-template-columns: repeat(3, 1fr); } }
+
+.rs-tab {
+    position: relative; text-align: left; padding: 1rem 1.1rem; border-radius: var(--r-md);
+    background: #fff; border: 1px solid #e2e8f0; color: #334155;
+    display: flex; gap: .85rem; align-items: flex-start;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.rs-tab:hover { border-color: #6ee7b7; }
+.rs-tab[aria-selected="true"] {
+    background: #064e3b; border-color: #064e3b; color: #fff;
+    box-shadow: 0 10px 24px -12px rgba(6, 78, 59, .6);
+}
+.rs-tab.is-related:not([aria-selected="true"]) { border-color: #10b981; box-shadow: 0 0 0 3px #d1fae5; }
+.rs-tab-icon {
+    width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    background: #ecfdf5; color: #047857; transition: background-color .2s, color .2s;
+}
+.rs-tab[aria-selected="true"] .rs-tab-icon { background: rgba(255, 255, 255, .12); color: #6ee7b7; }
+.rs-tab-num { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #64748b; }
+.rs-tab[aria-selected="true"] .rs-tab-num { color: #6ee7b7; }
+.rs-tab-title { font-weight: 700; font-size: .9rem; line-height: 1.35; display: block; margin-top: .1rem; }
+.rs-tab-en { font-size: 11px; color: #64748b; display: block; margin-top: .2rem; line-height: 1.35; }
+.rs-tab[aria-selected="true"] .rs-tab-en { color: #a7f3d0; }
+
+.rs-card { animation: rs-rise .3s var(--ease-out); }
+@keyframes rs-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.rs-figure { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--r-md); padding: 1rem; }
+@media (min-width: 640px) { .rs-figure { padding: 1.5rem; } }
+.rs-figure-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+.rs-figure-title { font-size: .8rem; font-weight: 800; color: #475569; letter-spacing: .02em; }
+.rs-hint { font-size: 12px; color: #64748b; }
+.rs-hint i { color: #059669; }
+
+.rs-btn {
+    display: inline-flex; align-items: center; gap: .4rem; font-size: 12px; font-weight: 700;
+    padding: .4rem .85rem; border-radius: 9999px; border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    transition: border-color .2s, color .2s, background-color .2s;
+}
+.rs-btn:hover { border-color: #059669; color: #047857; }
+.rs-btn-primary { background: #047857; border-color: #047857; color: #fff; }
+.rs-btn-primary:hover { background: #065f46; color: #fff; }
+
+/* ---------- 3-a. 모듈 드라이버 매트릭스 ---------- */
+.rs-matrix-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 900px) { .rs-matrix-grid { grid-template-columns: 3fr 2fr; } }
+
+.rs-mx { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px dashed #cbd5e1; border-radius: var(--r-md); }
+.rs-mx th, .rs-mx td { text-align: center; padding: .35rem .25rem; }
+.rs-mx thead th { font-size: 11px; font-weight: 700; color: #64748b; padding-top: .75rem; }
+.rs-mx tbody th { text-align: left; font-size: 12px; font-weight: 700; color: #047857; padding-left: .9rem; white-space: nowrap; }
+.rs-mx tbody tr { transition: background-color .2s; }
+.rs-mx tbody tr.is-hl { background: #ecfdf5; }
+.rs-mx tbody tr.is-dim { opacity: .4; }
+.rs-mx tbody tr:last-child td, .rs-mx tbody tr:last-child th { padding-bottom: .75rem; }
+
+.rs-cell {
+    width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color .2s;
+}
+.rs-cell:hover { background: #f1f5f9; }
+.rs-dot {
+    width: 14px; height: 14px; border-radius: 9999px; border: 2px dashed #cbd5e1; background: transparent;
+    transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .25s, border-color .25s;
+    transform: scale(.75);
+}
+.rs-cell[aria-pressed="true"] .rs-dot { border-style: solid; transform: scale(1); }
+.rs-cell:hover .rs-dot { border-color: #94a3b8; }
+
+.rs-modules { display: flex; flex-direction: column; gap: .6rem; }
+.rs-module {
+    border-radius: var(--r-md); background: #ecfdf5; border: 1.5px solid #059669; padding: .7rem .9rem;
+    display: flex; align-items: center; gap: .8rem;
+    animation: rs-rise .35s var(--ease-out); transition: transform .2s, box-shadow .2s;
+}
+.rs-module:hover { transform: translateX(3px); box-shadow: 0 6px 16px -10px rgba(6, 78, 59, .5); }
+.rs-module-badge {
+    width: 2.1rem; height: 2.1rem; flex-shrink: 0; border-radius: var(--r-sm); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem;
+}
+.rs-module-name { font-size: .85rem; font-weight: 800; color: #065f46; }
+.rs-module-parts { font-size: 12px; color: #047857; }
+.rs-module-why { font-size: 11px; color: #059669; }
+.rs-module.is-empty { background: #f8fafc; border-style: dashed; border-color: #cbd5e1; }
+.rs-module.is-empty .rs-module-name, .rs-module.is-empty .rs-module-parts, .rs-module.is-empty .rs-module-why { color: #64748b; }
+
+.rs-stat { display: flex; align-items: center; gap: .6rem; font-size: 13px; color: #334155; margin-bottom: .75rem; }
+.rs-stat b { font-size: 1.35rem; color: #064e3b; font-weight: 800; }
+.rs-stat .fa-arrow-right { color: #059669; font-size: 12px; }
+
+/* ---------- 3-b. 단계별 흐름 (flow) ---------- */
+.rs-flow {
+    display: grid; grid-template-columns: 1fr; gap: .5rem; align-items: center;
+}
+@media (min-width: 768px) {
+    .rs-flow { grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 2.3fr) 2rem minmax(0, 1fr); gap: .25rem; }
+}
+.rs-node {
+    width: 100%; text-align: center; padding: .85rem .75rem; border-radius: var(--r-md);
+    background: #fff; border: 1.5px solid #cbd5e1;
+    transition: border-color .25s, box-shadow .25s, background-color .25s, transform .25s;
+}
+.rs-node:hover { border-color: #059669; }
+.rs-node-title { display: block; font-weight: 700; font-size: .9rem; color: #1e293b; }
+.rs-node-sub { display: block; font-size: 11px; color: #64748b; margin-top: .15rem; }
+.rs-node.is-output { background: #ecfdf5; border-color: #059669; }
+.rs-node.is-output .rs-node-title { color: #065f46; }
+.rs-node.is-output .rs-node-sub { color: #047857; }
+.rs-node.is-active { border-color: #059669; box-shadow: 0 0 0 4px #a7f3d0; transform: translateY(-2px); }
+
+.rs-arrow { display: flex; align-items: center; justify-content: center; color: #cbd5e1; transition: color .25s; }
+.rs-arrow i { transform: rotate(90deg); }
+@media (min-width: 768px) { .rs-arrow i { transform: none; } }
+.rs-arrow.is-on { color: #059669; }
+
+.rs-core { background: #065f46; border-radius: var(--r-lg); padding: 1rem; color: #fff; }
+.rs-core-title { text-align: center; font-weight: 700; font-size: .95rem; }
+.rs-core-sub { text-align: center; font-size: 11px; color: #6ee7b7; margin-bottom: .75rem; }
+.rs-step {
+    width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left;
+    padding: .55rem .75rem; border-radius: var(--r-sm); margin-top: .4rem;
+    background: #0a4d3a; border: 1px solid #0d9668;
+    transition: background-color .25s, border-color .25s, box-shadow .25s;
+}
+.rs-step:hover { border-color: #6ee7b7; }
+.rs-step-num {
+    width: 1.5rem; height: 1.5rem; flex-shrink: 0; border-radius: 9999px; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .1); color: #a7f3d0;
+    transition: background-color .25s, color .25s;
+}
+.rs-step-title { display: block; font-size: .85rem; font-weight: 600; color: #fff; }
+.rs-step-sub { display: block; font-size: 11px; color: #a7f3d0; }
+.rs-step.is-highlight { background: #34d399; border-color: #34d399; }
+.rs-step.is-highlight .rs-step-title { color: #064e3b; font-weight: 700; }
+.rs-step.is-highlight .rs-step-sub { color: #065f46; }
+.rs-step.is-highlight .rs-step-num { background: rgba(6, 78, 59, .15); color: #064e3b; }
+.rs-step.is-active { box-shadow: 0 0 0 3px #6ee7b7; border-color: #6ee7b7; background: #047857; }
+.rs-step.is-active .rs-step-num { background: #6ee7b7; color: #064e3b; }
+.rs-step.is-highlight.is-active { background: #6ee7b7; }
+.rs-step.is-done .rs-step-num { background: #10b981; color: #fff; }
+
+.rs-detail {
+    margin-top: 1rem; background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #059669;
+    border-radius: var(--r-sm); padding: .85rem 1rem; min-height: 4.2rem;
+}
+.rs-detail-kicker { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #059669; text-transform: uppercase; }
+.rs-detail-title { font-weight: 700; color: #0f172a; font-size: .95rem; }
+.rs-detail-text { font-size: .85rem; color: #475569; line-height: 1.65; margin-top: .15rem; }
+.rs-detail.is-swap { animation: rs-fade .3s var(--ease-out); }
+
+.rs-progress { height: 3px; border-radius: 9999px; background: #e2e8f0; overflow: hidden; margin-top: .75rem; }
+.rs-progress > span { display: block; height: 100%; width: 100%; background: #059669; transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+
+/* ---------- 3-c. 의사결정 (가중치 슬라이더) ---------- */
+.rs-decision { margin-top: 1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: var(--r-md); padding: 1rem 1.1rem; }
+.rs-tag { font-size: 11px; font-weight: 800; padding: .1rem .5rem; border-radius: 9999px; background: #fef3c7; color: #92400e; }
+.rs-slider-row { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; margin: .9rem 0 1rem; font-size: 12px; font-weight: 700; color: #475569; }
+.rs-range { width: 100%; accent-color: #047857; }
+.rs-alt { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; padding: .6rem .7rem; border-radius: var(--r-sm); border: 1px solid transparent; transition: background-color .25s, border-color .25s; }
+.rs-alt + .rs-alt { margin-top: .35rem; }
+.rs-alt.is-winner { background: #ecfdf5; border-color: #6ee7b7; }
+.rs-alt-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: 13px; font-weight: 700; color: #1e293b; }
+.rs-alt-score { font-variant-numeric: tabular-nums; color: #064e3b; font-weight: 800; }
+.rs-win { font-size: 11px; font-weight: 800; padding: .1rem .5rem; border-radius: 9999px; background: #047857; color: #fff; margin-left: .4rem; }
+.rs-bar { height: 8px; border-radius: 9999px; background: #f1f5f9; overflow: hidden; display: flex; }
+.rs-bar > span { height: 100%; transition: width .35s var(--ease-out); }
+.rs-bar .rs-bar-a { background: #059669; }
+.rs-bar .rs-bar-b { background: #84cc16; }
+.rs-legend { display: flex; gap: 1rem; font-size: 11px; color: #64748b; margin-top: .6rem; }
+.rs-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .3rem; vertical-align: -1px; }
+
+/* ---------- 4. 관련 논문 ---------- */
+.rs-pubs { margin-top: 1.75rem; }
+.rs-pub {
+    width: 100%; display: flex; gap: .9rem; align-items: baseline; text-align: left;
+    padding: .7rem .25rem; border-bottom: 1px solid #f1f5f9;
+}
+.rs-pub:hover .rs-pub-title { color: #047857; }
+.rs-pub-year { font-size: 12px; font-weight: 700; color: #64748b; width: 2.5rem; flex-shrink: 0; }
+.rs-pub-title { font-size: .875rem; font-weight: 600; color: #1e293b; transition: color .2s; }
+.rs-pub-venue { display: block; font-size: 12px; color: #64748b; font-style: italic; font-weight: 400; margin-top: .1rem; }
+
+/* 모션 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+    .rs-pulse { animation: none; display: none; }
+    .rs-card, .rs-module, .rs-scope-panel, .rs-detail.is-swap { animation: none !important; }
+    .rs-domain circle, .rs-dot, .rs-bar > span, .rs-node, .rs-step, .rs-progress > span { transition: none !important; }
+}

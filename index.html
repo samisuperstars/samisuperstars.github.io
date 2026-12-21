@@ -6,9 +6,19 @@ layout: null
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      // 저장된 언어(KO/EN)를 화면이 그려지기 전에 적용
+      (function () {
+        var l = 'ko';
+        try { l = localStorage.getItem('site-lang') || 'ko'; } catch (e) {}
+        document.documentElement.setAttribute('data-lang', l);
+        document.documentElement.lang = l;
+      })();
+    </script>
     <title>{{ site.data.portfolio.profile.english_name }} | Academic Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -16,7 +26,7 @@ layout: null
         theme: {
           extend: {
             fontFamily: {
-              sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+              sans: ['Inter', '"Pretendard Variable"', 'Pretendard', 'ui-sans-serif', 'system-ui', 'sans-serif'],
               serif: ['Newsreader', 'ui-serif', 'Georgia'],
             },
             colors: {
@@ -44,6 +54,8 @@ layout: null
       }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ '/assets/css/research.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
     <style>
         .page-section { display: none; }
         .page-section.active { display: block; animation: slide-up 0.4s ease-out; }
@@ -93,6 +105,19 @@ layout: null
             display: none;
         }
 
+        /* 논문 항목 펼치기/접기 */
+        .pub-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 200ms ease-in, visibility 0s linear 200ms; }
+        .pub-body-inner { overflow: hidden; min-height: 0; }
+        .pub-item.is-open .pub-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+        .pub-item.is-open { border-color: #6ee7b7; box-shadow: 0 8px 20px -14px rgba(6, 78, 59, .5); }
+        .pub-chevron i { transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+        .pub-item.is-open .pub-chevron { background: #ecfdf5; color: #047857; }
+        .pub-item.is-open .pub-chevron i { transform: rotate(180deg); }
+        .pub-item.is-open .pub-venue-short { display: none; }
+        .pub-toggle:hover .pub-chevron { background: #ecfdf5; color: #047857; }
+        .pub-item.is-flash { animation: pub-flash 1.6s ease-out; }
+        @keyframes pub-flash { 0%, 30% { box-shadow: 0 0 0 4px #a7f3d0; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
         /* 키보드 사용자를 위한 포커스 표시 */
         a:focus-visible, button:focus-visible, input:focus-visible {
             outline: 2px solid #059669;
@@ -117,6 +142,7 @@ layout: null
         /* 모션을 줄이도록 설정한 사용자는 애니메이션 최소화 */
         @media (prefers-reduced-motion: reduce) {
             .page-section.active,
+            .pub-body, .pub-chevron i, .pub-item.is-flash,
             .animate-fade-in,
             .animate-slide-up {
                 animation: none !important;
@@ -128,7 +154,10 @@ layout: null
     </style>
 </head>
 <body class="bg-white text-slate-800 font-sans">
-    <a href="#main-content" class="skip-link">본문 바로가기</a>
+    <a href="#main-content" class="skip-link"><span class="ko-only">본문 바로가기</span><span class="en-only">Skip to content</span></a>
+    <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+    <button type="button" id="to-top" class="to-top" aria-label="맨 위로" data-en-aria-label="Back to top"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- 상단 네비게이션 바 -->
     <header class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md border-b border-slate-200 z-50">
@@ -149,6 +178,12 @@ layout: null
                     <a href="javascript:void(0)" onclick="showPage('contact')" class="nav-link py-2 transition-all hover:text-primary-700" id="nav-contact">Contact</a>
                     <a href="{{ '/notes/' | relative_url }}" class="nav-link py-2 transition-all hover:text-primary-700">Notes</a>
                 </nav>
+
+                <!-- 언어 전환 (KO / EN) -->
+                <div class="lang-switch ml-auto md:ml-6 mr-2 md:mr-0" role="group" aria-label="Language">
+                    <button type="button" class="lang-btn" data-lang-btn="ko" aria-pressed="true" lang="ko">KO</button>
+                    <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="false" lang="en">EN</button>
+                </div>
 
                 <!-- 모바일 전용 토글 버튼 -->
                 <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-600 hover:text-primary-700 z-50" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu">
@@ -174,250 +209,419 @@ layout: null
 
         <!-- HOME SECTION -->
         <section id="home" class="page-section active">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center pt-2 pb-16 md:pb-20">
-                <div class="space-y-6 text-center md:text-left animate-fade-in">
-                    <p class="kicker text-xs sm:text-sm font-bold uppercase text-primary-700">{{ site.data.portfolio.profile.department }} · {{ site.data.portfolio.profile.university }}</p>
-                    <h1 class="font-sans font-extrabold tracking-tight text-3xl sm:text-4xl md:text-5xl text-slate-900 leading-[1.15]">
-                        {{ site.data.portfolio.profile.hero_title }}
+            <!-- 1. 히어로: 소개 문구 + 연구 분야 그림 -->
+            <div class="hero grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8 items-center pt-2 pb-14 md:pb-16">
+                <div class="md:col-span-7 space-y-6 text-center md:text-left">
+                    <p class="kicker text-xs sm:text-sm font-bold uppercase text-primary-700"><span class="ko-only">{{ site.data.portfolio.profile.department }}</span><span class="en-only">{{ site.data.portfolio.profile.department_en | default: site.data.portfolio.profile.department }}</span> · <span class="ko-only">{{ site.data.portfolio.profile.university }}</span><span class="en-only">{{ site.data.portfolio.profile.university_en | default: site.data.portfolio.profile.university }}</span></p>
+                    {% assign hero_words = site.data.portfolio.profile.hero_title | split: " " %}
+                    <h1 class="hero-title font-sans font-extrabold text-4xl sm:text-5xl md:text-[3.5rem] text-slate-900 leading-[1.08]">
+                        {{ hero_words | pop | join: " " }} <span class="hero-mark">{{ hero_words | last }}</span>
                     </h1>
                     <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mx-0">
-                        {{ site.data.portfolio.profile.home_description }}
+                        <span class="ko-only">{{ site.data.portfolio.profile.home_description | newline_to_br }}</span><span class="en-only">{{ site.data.portfolio.profile.home_description_en | default: site.data.portfolio.profile.home_description | newline_to_br }}</span>
                     </p>
-                    <div class="flex justify-center md:justify-start gap-3 pt-2">
-                        <button onclick="showPage('research')" class="bg-primary-700 text-white px-5 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold hover:bg-primary-800 transition-all text-sm">
-                            연구분야 보기
+                    <div class="flex flex-wrap justify-center md:justify-start gap-3 pt-1">
+                        <button onclick="showPage('research')" class="bg-primary-700 text-white px-6 py-3 rounded-full font-bold hover:bg-primary-800 text-sm">
+                            <span class="ko-only">연구분야 보기</span><span class="en-only">Explore Research</span>
                         </button>
-                        <button onclick="showPage('about')" class="border border-slate-300 text-slate-700 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full font-bold hover:border-primary-600 hover:text-primary-700 transition-all text-sm">
-                            자기소개
+                        <button onclick="showPage('contact')" class="border border-slate-300 text-slate-700 px-6 py-3 rounded-full font-bold hover:border-primary-600 hover:text-primary-700 text-sm">
+                            <span class="ko-only">연락하기</span><span class="en-only">Contact</span>
                         </button>
                     </div>
+
+                    <!-- 지도교수 소개 카드 -->
+                    <div class="hero-pi">
+                        <button type="button" class="hero-pi-main" onclick="showPage('about')">
+                            <img src="{{ site.data.portfolio.profile.profile_image | relative_url }}" alt="" class="hero-pi-photo">
+                            <span class="text-left">
+                                <span class="block font-bold text-slate-900 text-sm"><span class="ko-only">{{ site.data.portfolio.profile.name }} 교수</span><span class="en-only">Prof. {{ site.data.portfolio.profile.english_name }}</span></span>
+                                <span class="block text-xs text-slate-500">{{ site.data.portfolio.profile.title }} · <span class="ko-only">{{ site.data.portfolio.profile.university }}</span><span class="en-only">{{ site.data.portfolio.profile.university_en | default: site.data.portfolio.profile.university }}</span></span>
+                            </span>
+                        </button>
+                        <span class="hero-pi-links">
+                            {% if site.data.portfolio.profile.scholar_url %}<a href="{{ site.data.portfolio.profile.scholar_url }}" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></a>{% endif %}
+                            <a href="mailto:{{ site.data.portfolio.profile.email }}" aria-label="Email" title="Email"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+                        </span>
+                    </div>
                 </div>
-                <div class="relative max-w-sm mx-auto md:max-w-none">
-                    <div class="rounded-2xl overflow-hidden border border-slate-200">
-                        <img src="{{ site.data.portfolio.profile.home_lab_image | relative_url }}" alt="Laboratory Image" class="w-full h-auto object-cover">
+
+                <!-- 세 연구 분야가 만나는 지점에 있는 연구실 (라벨을 누르면 Research 페이지의 해당 분야로 이동) -->
+                <div class="md:col-span-5">
+                    <div class="hero-visual" id="hero-visual">
+                        <span class="hv-circle hv-c0" aria-hidden="true"></span>
+                        <span class="hv-circle hv-c1" aria-hidden="true"></span>
+                        <span class="hv-circle hv-c2" aria-hidden="true"></span>
+                        <img src="{{ '/assets/images/gdl-leaf.png' | relative_url }}" alt="{{ site.data.portfolio.site_settings.lab_name }} logo" class="hv-leaf">
+                        {% for d in site.data.portfolio.research_scope.domains limit: 3 %}
+                        <button type="button" class="hv-chip hv-chip-{{ forloop.index0 }}" data-domain="{{ forloop.index0 }}" onclick="openResearchDomain({{ forloop.index0 }})">
+                            <span class="ko-only">{{ d.name }}</span><span class="en-only">{{ d.english | default: d.name }}</span>
+                        </button>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
 
-            <!-- 최신 논문 (Publications 데이터에서 자동으로 최근 3건을 보여줍니다) -->
-            <div class="border-t border-slate-200 pt-10">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="font-sans font-extrabold tracking-tight text-xl sm:text-2xl text-slate-900 flex items-center gap-3">
-                        <i class="fa-solid fa-newspaper text-primary-600 text-lg not-italic"></i> Latest Publications
-                    </h2>
-                    <button onclick="showPage('publications')" class="text-xs sm:text-sm font-semibold text-primary-700 hover:text-primary-800 whitespace-nowrap">전체 보기 →</button>
-                </div>
-                <div class="divide-y divide-slate-100 border-y border-slate-100">
-                    {% for pub in site.data.portfolio.publications limit: 3 %}
-                    <a href="javascript:void(0)" onclick="showPage('publications')" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-6 py-4 group">
-                        <span class="text-xs font-bold text-slate-400 w-12 shrink-0">{{ pub.year }}</span>
-                        <span class="flex-1 font-semibold text-sm sm:text-base text-slate-800 group-hover:text-primary-700 transition-colors">{{ pub.title }}</span>
-                        <span class="text-xs text-slate-500 italic shrink-0">{{ pub.journal | split: '(' | first | strip }}</span>
-                    </a>
-                    {% endfor %}
-                </div>
+            <!-- 2. 숫자로 보는 연구실 (portfolio.yml에서 자동 계산) -->
+            {% assign journal_count = site.data.portfolio.publications | where: "category", "Journal" | size %}
+            <div class="home-stats" data-reveal>
+                <div class="home-stat"><span class="stat-num" data-count="{{ site.data.portfolio.publications | size }}">{{ site.data.portfolio.publications | size }}</span><span class="stat-label"><span class="ko-only">전체 논문·저서</span><span class="en-only">Publications</span></span></div>
+                <div class="home-stat"><span class="stat-num" data-count="{{ journal_count }}">{{ journal_count }}</span><span class="stat-label"><span class="ko-only">국제·국내 저널</span><span class="en-only">Journal Articles</span></span></div>
+                <div class="home-stat"><span class="stat-num" data-count="{{ site.data.portfolio.profile.standard | size }}">{{ site.data.portfolio.profile.standard | size }}</span><span class="stat-label"><span class="ko-only">국제 표준화 위원회</span><span class="en-only">Standards Committees</span></span></div>
             </div>
+
+            <!-- 3. 연구 분야 (왼쪽 제목 | 오른쪽 목록 — 다른 페이지와 같은 규칙) -->
+            <div class="home-row">
+                <div class="home-row-head">
+                    <h2 class="home-row-title">Research Areas</h2>
+                    <button onclick="showPage('research')" class="home-row-more"><span class="ko-only">연구 전체 보기</span><span class="en-only">All research</span> →</button>
+                </div>
+                <ol class="home-list">
+                    {% for res in site.data.portfolio.researches %}
+                    <li data-reveal>
+                        <button type="button" class="home-area" onclick="openResearch({{ forloop.index0 }})">
+                            <span class="home-area-num">0{{ forloop.index }}</span>
+                            <span class="home-area-icon">{% if res.icon contains "fa-" %}<i class="fa-solid {{ res.icon }}" aria-hidden="true"></i>{% else %}<span class="picto" style="--picto: url('{{ '/assets/images/pictos/' | append: res.icon | append: '.svg' | relative_url }}')" aria-hidden="true"></span>{% endif %}</span>
+                            <span class="home-area-body">
+                                <span class="home-area-title"><span class="ko-only">{{ res.title | split: " (" | first }}</span><span class="en-only">{{ res.title | split: " (" | last | remove: ")" }}</span></span>
+                                <span class="home-area-desc"><span class="ko-only">{{ res.description | truncate: 90 }}</span><span class="en-only">{{ res.description_en | default: res.description | truncate: 130 }}</span></span>
+                            </span>
+                            <i class="home-area-arrow fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <!-- 4. 최신 논문 (Publications 데이터에서 자동으로 최근 3건) -->
+            <div class="home-row">
+                <div class="home-row-head">
+                    <h2 class="home-row-title">Latest Publications</h2>
+                    <button onclick="showPage('publications')" class="home-row-more"><span class="ko-only">논문 전체 보기</span><span class="en-only">All publications</span> →</button>
+                </div>
+                <ol class="home-list">
+                    {% for pub in site.data.portfolio.publications limit: 3 %}
+                    <li data-reveal>
+                        <a href="javascript:void(0)" data-pub-title="{{ pub.title | escape }}" data-pub-year="{{ pub.year }}" onclick="openPublication(this.dataset.pubTitle, this.dataset.pubYear)" class="home-pub">
+                            <span class="home-pub-year">{{ pub.year }}</span>
+                            <span class="home-pub-body">
+                                <span class="home-pub-title">{{ pub.title }}</span>
+                                <span class="home-pub-venue">{{ pub.journal | split: '(' | first | strip }}</span>
+                            </span>
+                            <i class="home-area-arrow fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <!-- 5. 연구실 모집 안내 (portfolio.yml의 recruit 에서 수정) -->
+            {% assign rc = site.data.portfolio.profile.recruit %}
+            {% if rc %}
+            <div class="home-recruit mt-14" data-reveal>
+                <div>
+                    <p class="kicker text-xs font-bold uppercase text-primary-200"><span class="ko-only">{{ rc.kicker }}</span><span class="en-only">{{ rc.kicker_en | default: rc.kicker }}</span></p>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2"><span class="ko-only">{{ rc.title }}</span><span class="en-only">{{ rc.title_en | default: rc.title }}</span></h2>
+                    <p class="text-sm sm:text-base text-primary-100 mt-2 max-w-xl leading-relaxed"><span class="ko-only">{{ rc.text }}</span><span class="en-only">{{ rc.text_en | default: rc.text }}</span></p>
+                </div>
+                <button onclick="showPage('contact')" class="home-recruit-btn"><span class="ko-only">문의하기</span><span class="en-only">Get in touch</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            </div>
+            {% endif %}
         </section>
 
         <!-- ABOUT SECTION -->
-        <section id="about" class="page-section space-y-10">
-            <div class="flex flex-col md:flex-row gap-10 items-start">
-                <div class="w-full max-w-xs md:w-2/5">
-                    <div class="p-1 border-2 border-primary-500 rounded-xl">
-                        <img src="{{ site.data.portfolio.profile.profile_image | relative_url }}" alt="Profile photo of {{ site.data.portfolio.profile.english_name }}" class="w-full aspect-[4/5] object-cover rounded-lg">
+        <!-- 내용은 _data/portfolio.yml 의 profile 에서 수정합니다.
+             구성: 머리(사진·이름·소개) → 로고 띠 → '왼쪽 제목 | 오른쪽 내용' 행들 -->
+        <section id="about" class="page-section">
+            {% assign pf = site.data.portfolio.profile %}
+
+            <!-- 1. 머리 -->
+            <header class="about-head">
+                <!-- 사진: 마우스를 따라 살짝 기울고 빛이 지나감 (마우스가 있는 기기에서만) -->
+                <div class="about-photo-wrap" id="about-photo">
+                    <span class="about-photo-back" aria-hidden="true"></span>
+                    <div class="about-photo-tilt">
+                        <img src="{{ pf.profile_image | relative_url }}" alt="Profile photo of {{ pf.english_name }}" class="about-photo">
+                        <span class="about-photo-sheen" aria-hidden="true"></span>
                     </div>
                 </div>
-
-                <div class="w-full md:w-3/5 space-y-6">
-                    <div class="space-y-2">
-                        <p class="kicker text-xs sm:text-sm font-bold uppercase text-primary-700">{{ site.data.portfolio.profile.department }} · {{ site.data.portfolio.profile.university }}</p>
-                        <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">{{ site.data.portfolio.profile.english_name }}</h2>
-                        <p class="text-primary-700 font-semibold text-sm">{{ site.data.portfolio.profile.title }}</p>
-                    </div>
-
-                    <div class="flex justify-start gap-3">
-                        {% if site.data.portfolio.profile.github_url %}
-                        <a href="{{ site.data.portfolio.profile.github_url }}" aria-label="GitHub profile" title="GitHub" class="w-10 h-10 flex items-center justify-center bg-white rounded-full text-slate-600 hover:text-primary-600 shadow-sm border border-slate-200 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
-                            <i class="fa-brands fa-github" aria-hidden="true"></i>
-                        </a>
-                        {% endif %}
-                        {% if site.data.portfolio.profile.scholar_url %}
-                        <a href="{{ site.data.portfolio.profile.scholar_url }}" aria-label="Google Scholar profile" title="Google Scholar" class="w-10 h-10 flex items-center justify-center bg-white rounded-full text-slate-600 hover:text-primary-600 shadow-sm border border-slate-200 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
-                            <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                        </a>
-                        {% endif %}
-                        <a href="mailto:{{ site.data.portfolio.profile.email }}" aria-label="Send email" title="Email" class="w-10 h-10 flex items-center justify-center bg-white rounded-full text-slate-600 hover:text-primary-600 shadow-sm border border-slate-200 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600">
-                            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                        </a>
-                    </div>
-
-                    {% if site.data.portfolio.profile.education %}
-                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-primary-800 mb-3">Education</h4>
-                        <ul class="dot-timeline text-slate-600 text-sm sm:text-base">
-                            {% for edu in site.data.portfolio.profile.education %}
-                            <li>{{ edu.degree }}, {{ edu.institution }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                <div class="about-head-text">
+                    <p class="kicker text-xs sm:text-sm font-bold uppercase text-primary-700"><span class="ko-only">{{ pf.department }}</span><span class="en-only">{{ pf.department_en | default: pf.department }}</span> · <span class="ko-only">{{ pf.university }}</span><span class="en-only">{{ pf.university_en | default: pf.university }}</span></p>
+                    <h2 class="about-name"><span class="ko-only">{{ pf.name }}<span class="about-name-en">{{ pf.english_name }}</span></span><span class="en-only">{{ pf.english_name }}</span></h2>
+                    <p class="about-title">{{ pf.title }}</p>
+                    {% if pf.biography and pf.biography != "" %}
+                    <p class="about-bio"><span class="ko-only">{{ pf.biography }}</span><span class="en-only">{{ pf.biography_en | default: pf.biography }}</span></p>
                     {% endif %}
-
-                    {% if site.data.portfolio.profile.research_interest %}
-                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-primary-800 mb-3">Research Interests</h4>
-                        <ul class="dot-timeline text-slate-600 text-sm sm:text-base">
-                            {% for interest in site.data.portfolio.profile.research_interest %}
-                            <li>{{ interest }}</li>
-                            {% endfor %}
-                        </ul>
+                    <div class="about-links">
+                        <a href="mailto:{{ pf.email }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{ pf.email }}</a>
+                        {% if pf.scholar_url %}<a href="{{ pf.scholar_url }}" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Google Scholar</a>{% endif %}
+                        {% if pf.github_url and pf.github_url != "https://github.com" and pf.github_url != "https://github.com/" %}<a href="{{ pf.github_url }}" target="_blank" rel="noopener"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>{% endif %}
+                        <a href="javascript:void(0)" onclick="showPage('contact')"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span class="ko-only">{{ pf.location }}</span><span class="en-only">{{ pf.location_en | default: pf.location }}</span></a>
                     </div>
-                    {% endif %}
                 </div>
-            </div>
+            </header>
 
-            {% if site.data.portfolio.profile.experience %}
-            <div class="space-y-4">
-                <h3 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900">Experience</h3>
-                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                    <ul class="dot-timeline text-slate-600 text-sm sm:text-base">
-                        {% for exp in site.data.portfolio.profile.experience %}
-                        <li>{{ exp }}</li>
+            <!-- 2. 함께한 기관 로고 띠 -->
+            {% if site.data.portfolio.profile.affiliations %}
+            <!-- 함께한 기관: 왼쪽 → 오른쪽으로 흘러가는 로고 띠 (마우스를 올리면 멈춤) -->
+            <div class="logo-marquee" aria-label="Affiliations" role="region">
+                <p class="logo-marquee-title kicker"><span class="ko-only">함께한 기관</span><span class="en-only">Affiliations</span></p>
+                <div class="logo-marquee-viewport">
+                    <div class="logo-marquee-track">
+                        {% for round in (1..2) %}
+                        <ul class="logo-marquee-group" {% if round == 2 %}aria-hidden="true"{% endif %}>
+                            {% for org in site.data.portfolio.profile.affiliations %}
+                            <li class="logo-item" title="{{ org.name_en | default: org.name }}">
+                                {% if org.image and org.image != "" %}
+                                <img src="{{ org.image | relative_url }}" alt="{{ org.name_en | default: org.name }}" loading="lazy">
+                                {% else %}
+                                <span class="logo-word">{{ org.short }}</span>
+                                <span class="logo-name"><span class="ko-only">{{ org.name }}</span><span class="en-only">{{ org.name_en | default: org.name }}</span></span>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
                         {% endfor %}
-                    </ul>
+                    </div>
                 </div>
             </div>
             {% endif %}
 
-            {% if site.data.portfolio.profile.professional_service %}
-            <div class="space-y-4">
-                <h3 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900">Professional Service</h3>
-                <div class="grid grid-cols-1 gap-6">
-                    {% for category in site.data.portfolio.profile.professional_service %}
-                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-primary-800 mb-3">{{ category[0] }}</h4>
-                        <ul class="dot-timeline text-slate-600 text-sm sm:text-base">
-                            {% for item in category[1] %}
-                            <li>{{ item }}</li>
+            <!-- 3. 행: 왼쪽 제목 | 오른쪽 내용 -->
+            <div class="about-rows">
+                {% if pf.experience %}
+                <div class="about-row">
+                    <h3 class="about-row-title"><span class="ko-only">경력</span><span class="en-only">Experience</span></h3>
+                    <ol class="xp-list">
+                        {% for x in pf.experience %}
+                        <li class="xp-item{% if x.current %} is-current{% endif %}" data-reveal>
+                            <span class="xp-period"><span class="ko-only">{{ x.period }}</span><span class="en-only">{{ x.period_en | default: x.period }}</span></span>
+                            <span class="xp-body">
+                                <span class="xp-role"><span class="ko-only">{{ x.role }}</span><span class="en-only">{{ x.role_en | default: x.role }}</span>{% if x.current %} <span class="xp-now"><span class="ko-only">현재</span><span class="en-only">Now</span></span>{% endif %}</span>
+                                <span class="xp-org"><span class="ko-only">{{ x.org }}</span><span class="en-only">{{ x.org_en | default: x.org }}</span></span>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                {% endif %}
+
+                {% if pf.education %}
+                <div class="about-row" data-reveal>
+                    <h3 class="about-row-title"><span class="ko-only">학력</span><span class="en-only">Education</span></h3>
+                    <ul class="about-edu">
+                        {% for edu in pf.education %}
+                        <li><span class="font-bold text-slate-900">{{ edu.degree }}</span><span class="text-slate-500"> · {{ edu.institution }}</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if pf.research_interest %}
+                <div class="about-row" data-reveal>
+                    <h3 class="about-row-title"><span class="ko-only">연구 관심사</span><span class="en-only">Research Interests</span></h3>
+                    <ul class="about-tags">
+                        {% for interest in pf.research_interest %}<li>{{ interest }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="about-row">
+                    <h3 class="about-row-title"><span class="ko-only">학회 · 표준화</span><span class="en-only">Service &amp; Standards</span></h3>
+                    <div>
+                        {% if pf.service_highlights %}
+                        <div class="svc-highlights">
+                            {% for h in pf.service_highlights %}
+                            <div class="svc-card" data-reveal>
+                                <span class="svc-logo">{% if h.logo and h.logo != "" %}<img src="{{ h.logo | relative_url }}" alt="" loading="lazy">{% endif %}</span>
+                                <span class="svc-title"><span class="ko-only">{{ h.title }}</span><span class="en-only">{{ h.title_en | default: h.title }}</span></span>
+                                <span class="svc-period"><span class="ko-only">{{ h.period }}</span><span class="en-only">{{ h.period_en | default: h.period }}</span></span>
+                            </div>
                             {% endfor %}
-                        </ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="svc-groups">
+                            {% if pf.standard %}
+                            <div class="svc-group is-wide" data-reveal>
+                                <p class="svc-group-title"><span class="ko-only">표준화</span><span class="en-only">Standards</span> <span class="act-count">{{ pf.standard | size }}</span></p>
+                                <ul class="svc-list">
+                                    {% for item in pf.standard %}
+                                    {% assign item_en = pf.standard_en[forloop.index0] | default: item %}
+                                    <li>
+                                        {% if item.main %}
+                                        <span class="ko-only">{{ item.main }}</span><span class="en-only">{{ item_en.main | default: item.main }}</span>
+                                        <ul class="act-sub">
+                                            {% for detail in item.details %}
+                                            {% assign detail_en = item_en.details[forloop.index0] | default: detail %}
+                                            <li><span class="ko-only">{{ detail }}</span><span class="en-only">{{ detail_en }}</span></li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% else %}
+                                        <span class="ko-only">{{ item }}</span><span class="en-only">{{ item_en }}</span>
+                                        {% endif %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            {% for category in pf.professional_service %}
+                            {% assign cat_i = forloop.index0 %}{% assign cat_en = nil %}
+                            {% for c in pf.professional_service_en %}{% if forloop.index0 == cat_i %}{% assign cat_en = c %}{% endif %}{% endfor %}
+                            <div class="svc-group" data-reveal>
+                                <p class="svc-group-title"><span class="ko-only">{{ category[0] }}</span><span class="en-only">{% if cat_en %}{{ cat_en[0] }}{% else %}{{ category[0] }}{% endif %}</span> <span class="act-count">{{ category[1] | size }}</span></p>
+                                <ul class="svc-list">
+                                    {% for item in category[1] %}
+                                    {% assign item_en = item %}{% if cat_en %}{% assign item_en = cat_en[1][forloop.index0] | default: item %}{% endif %}
+                                    <li><span class="ko-only">{{ item }}</span><span class="en-only">{{ item_en }}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESEARCH SECTION -->
+        <!-- 내용은 _data/portfolio.yml의 research_scope / researches 에서 가져옵니다.
+             인터랙티브 동작은 assets/js/research.js, 스타일은 assets/css/research.css 에 있습니다. -->
+        <section id="research" class="page-section">
+            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-6">
+                Research Focus
+            </h2>
+
+            <!-- 인터랙티브 버전 (자바스크립트가 채워 넣습니다) -->
+            <div id="research-app" hidden>
+
+                <div class="rs-scope">
+                    <div class="rs-venn-wrap" id="rs-venn"></div>
+                    <div class="rs-scope-panel" id="rs-scope-panel" aria-live="polite"></div>
+                </div>
+
+                <div class="rs-tabs" id="rs-tabs" role="tablist" aria-label="연구 주제" data-en-aria-label="Research topics"></div>
+                <div id="rs-panel" role="tabpanel" tabindex="-1"></div>
+            </div>
+
+            <!-- 기본(정적) 버전: 자바스크립트가 꺼져 있거나 오류가 나면 이 내용이 보입니다 -->
+            <div id="research-static" class="mt-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-6 mb-10">
+                    <img src="{{ '/assets/images/research/research-scope.svg' | relative_url }}" alt="공학설계, 시스템 공학, 지속가능성이 만나는 지점을 보여주는 벤 다이어그램" class="w-full max-w-xl mx-auto h-auto">
+                </div>
+                <div class="space-y-10">
+                    {% for res in site.data.portfolio.researches %}
+                    <div class="group bg-white p-6 sm:p-8 rounded-xl border border-slate-200 hover:border-primary-300 transition-all hover:shadow-md">
+                        <div class="flex items-start gap-4 mb-5">
+                            <div class="w-12 h-12 shrink-0 text-primary-700 flex items-center justify-center text-3xl">
+                                {% if res.icon contains "fa-" %}<i class="fa-solid {{ res.icon }}" aria-hidden="true"></i>{% else %}<span class="picto" style="--picto: url('{{ '/assets/images/pictos/' | append: res.icon | append: '.svg' | relative_url }}')" aria-hidden="true"></span>{% endif %}
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-900">{{ res.title }}</h3>
+                                <p class="text-slate-600 text-sm sm:text-base mt-1">{{ res.description }}</p>
+                            </div>
+                        </div>
+                        {% if res.diagram %}
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 sm:p-5 overflow-x-auto">
+                            <img src="{{ res.diagram | relative_url }}" alt="{{ res.title }} 연구 흐름을 보여주는 다이어그램" class="w-full min-w-[520px] h-auto">
+                        </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>
             </div>
-            {% endif %}
 
-            {% if site.data.portfolio.profile.standard %}
-            <div class="space-y-4">
-                <h3 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900">Standards Activities</h3>
-                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
-                    <ul class="dot-timeline text-slate-600 text-sm sm:text-base">
-                        {% for item in site.data.portfolio.profile.standard %}
-                        <li>
-                            {% if item.main %}
-                            {{ item.main }}
-                            <ul class="pl-5 mt-1 space-y-1 text-xs sm:text-sm text-slate-500 list-disc">
-                                {% for detail in item.details %}
-                                <li>{{ detail }}</li>
-                                {% endfor %}
-                            </ul>
-                            {% else %}
-                            {{ item }}
-                            {% endif %}
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
-            {% endif %}
-        </section>
-
-        <!-- RESEARCH SECTION -->
-        <section id="research" class="page-section">
-            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-4 flex items-center gap-3">
-                <i class="fa-solid fa-microscope text-primary-600 text-xl not-italic"></i> Research Focus
-            </h2>
-
-            <!-- 연구 범위 (세 분야가 만나는 지점) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-6 mb-10">
-                <img src="{{ '/assets/images/research/research-scope.svg' | relative_url }}" alt="공학설계, 시스템 공학, 지속가능성이 만나는 지점을 보여주는 벤 다이어그램" class="w-full max-w-xl mx-auto h-auto">
-            </div>
-
-            <div class="space-y-10">
-                {% for res in site.data.portfolio.researches %}
-                <div class="group bg-white p-6 sm:p-8 rounded-xl border border-slate-200 hover:border-primary-300 transition-all hover:shadow-md">
-                    <div class="flex items-start gap-4 mb-5">
-                        <div class="w-12 h-12 shrink-0 bg-primary-50 text-primary-700 rounded-lg flex items-center justify-center text-2xl">
-                            <i class="fa-solid {{ res.icon }}"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xl font-bold text-slate-900">{{ res.title }}</h3>
-                            <p class="text-slate-600 text-sm sm:text-base mt-1">{{ res.description }}</p>
-                        </div>
-                    </div>
-                    {% if res.diagram %}
-                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 sm:p-5 overflow-x-auto">
-                        <img src="{{ res.diagram | relative_url }}" alt="{{ res.title }} 연구 흐름을 보여주는 다이어그램" class="w-full min-w-[520px] h-auto">
-                    </div>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
+            <script type="application/json" id="research-data">{"scope": {{ site.data.portfolio.research_scope | jsonify }}, "researches": {{ site.data.portfolio.researches | jsonify }}, "publications": {{ site.data.portfolio.publications | jsonify }}}</script>
         </section>
 
         <!-- PUBLICATIONS SECTION -->
+        <!-- 논문은 _data/portfolio.yml 의 publications 에서 추가·수정합니다. (연도별로 자동 묶음) -->
         <section id="publications" class="page-section">
-            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-6 flex items-center gap-3">
-                <i class="fa-solid fa-book-open text-primary-600 text-xl not-italic"></i> Publications
-            </h2>
+            {% assign pubs = site.data.portfolio.publications %}
+            {% assign n_journal = pubs | where: "category", "Journal" | size %}
+            {% assign n_conf = pubs | where: "category", "Conference" | size %}
+            {% assign n_book = pubs | where: "category", "Book" | size %}
+            {% assign n_thesis = pubs | where: "category", "Thesis" | size %}
+            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-6">Publications</h2>
 
-            <div class="flex flex-col sm:flex-row gap-4 justify-between items-center mb-8 bg-slate-50 p-4 rounded-xl border border-slate-200 w-full">
-                <div class="flex flex-wrap gap-2 justify-center sm:justify-start w-full sm:w-auto" id="pub-filter-buttons" role="group" aria-label="논문 카테고리 필터">
-                    <button onclick="filterPubs('all', this)" aria-pressed="true" class="pub-filter-btn active-filter px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-primary-700 text-white">All</button>
-                    <button onclick="filterPubs('Journal', this)" aria-pressed="false" class="pub-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-primary-50 hover:text-primary-700">Journals</button>
-                    <button onclick="filterPubs('Conference', this)" aria-pressed="false" class="pub-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-primary-50 hover:text-primary-700">Conferences</button>
-                    <button onclick="filterPubs('Book', this)" aria-pressed="false" class="pub-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-primary-50 hover:text-primary-700">Books</button>
-                    <button onclick="filterPubs('Thesis', this)" aria-pressed="false" class="pub-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-primary-50 hover:text-primary-700">Theses</button>
+            <!-- 필터 막대 (스크롤해도 위에 붙어 있음) -->
+            <div class="pub-controls">
+                <div class="pub-controls-row">
+                    <div class="pub-seg" id="pub-filter-buttons" role="group" aria-label="논문 종류" data-en-aria-label="Publication type">
+                        <button type="button" onclick="filterPubs('all', this)" aria-pressed="true" class="pub-filter-btn"><span class="ko-only">전체</span><span class="en-only">All</span> <span class="pub-n">{{ pubs | size }}</span></button>
+                        {% if n_journal > 0 %}<button type="button" onclick="filterPubs('Journal', this)" aria-pressed="false" class="pub-filter-btn"><span class="ko-only">저널</span><span class="en-only">Journals</span> <span class="pub-n">{{ n_journal }}</span></button>{% endif %}
+                        {% if n_conf > 0 %}<button type="button" onclick="filterPubs('Conference', this)" aria-pressed="false" class="pub-filter-btn"><span class="ko-only">학술대회</span><span class="en-only">Conferences</span> <span class="pub-n">{{ n_conf }}</span></button>{% endif %}
+                        {% if n_book > 0 %}<button type="button" onclick="filterPubs('Book', this)" aria-pressed="false" class="pub-filter-btn"><span class="ko-only">저서</span><span class="en-only">Books</span> <span class="pub-n">{{ n_book }}</span></button>{% endif %}
+                        {% if n_thesis > 0 %}<button type="button" onclick="filterPubs('Thesis', this)" aria-pressed="false" class="pub-filter-btn"><span class="ko-only">학위논문</span><span class="en-only">Theses</span> <span class="pub-n">{{ n_thesis }}</span></button>{% endif %}
+                    </div>
+                    <div class="pub-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="pub-search-input" oninput="searchPubs()" placeholder="제목·저자·학술지 검색" data-en-placeholder="Search title, author, venue" aria-label="논문 검색" data-en-aria-label="Search publications">
+                    </div>
                 </div>
-
-                <div class="relative w-full sm:w-60">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" aria-hidden="true"></i>
-                    <input type="search" id="pub-search-input" oninput="searchPubs()" placeholder="Search publications..." aria-label="Search publications"
-                           class="w-full pl-9 pr-4 py-1.5 bg-white border border-slate-200 rounded-full text-xs focus:outline-none focus:border-primary-500 transition-all">
+                <div class="pub-topics-filter" role="group" aria-label="연구 주제" data-en-aria-label="Research topic">
+                    <span class="pub-topics-label-sm"><span class="ko-only">연구 주제</span><span class="en-only">Topic</span></span>
+                    <button type="button" class="pub-topic-btn" data-topic="" aria-pressed="true"><span class="ko-only">전체</span><span class="en-only">All</span></button>
+                    {% for r in site.data.portfolio.researches %}
+                    <button type="button" class="pub-topic-btn" data-topic="{{ forloop.index0 }}" aria-pressed="false">{% if r.icon contains "fa-" %}<i class="fa-solid {{ r.icon }}" aria-hidden="true"></i>{% else %}<span class="picto" style="--picto: url('{{ '/assets/images/pictos/' | append: r.icon | append: '.svg' | relative_url }}')" aria-hidden="true"></span>{% endif %} <span class="ko-only">{{ r.title | split: " (" | first }}</span><span class="en-only">{{ r.title | split: " (" | last | remove: ")" }}</span></button>
+                    {% endfor %}
                 </div>
             </div>
 
-            <p id="pub-empty-state" class="hidden text-center text-sm text-slate-500 py-10" role="status">검색 조건에 맞는 논문이 없습니다.</p>
+            <!-- 연도별 논문 수 그래프 (막대를 누르면 해당 연도만 보기) -->
+            <div class="pub-chart-card" data-reveal>
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-xs font-bold text-slate-500"><span class="ko-only">연도별 실적</span><span class="en-only">By year</span></p>
+                    <p class="text-xs text-slate-500"><b id="pub-count" class="text-primary-800 text-sm">{{ pubs | size }}</b><span class="ko-only">편 표시 중</span><span class="en-only"> shown</span></p>
+                </div>
+                <div id="pub-year-chart" class="pub-year-chart" role="group" aria-label="연도별 논문 수" data-en-aria-label="Publications per year"></div>
+            </div>
 
-            <div class="space-y-3" id="pub-list">
-                {% for pub in site.data.portfolio.publications %}
-                <div class="pub-item bg-white p-5 rounded-xl border border-slate-200 hover:border-primary-300 transition-all duration-300"
-                     data-category="{{ pub.category }}"
-                     data-title="{{ pub.title | lowercase }}"
-                     data-journal="{{ pub.journal | lowercase }}"
-                     data-year="{{ pub.year }}">
+            <p id="pub-empty-state" class="hidden text-center text-sm text-slate-500 py-10" role="status"><span class="ko-only">조건에 맞는 논문이 없습니다.</span><span class="en-only">No publications match your filters.</span></p>
 
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700">
-                            {{ pub.category }}
-                        </span>
-                        <span class="text-xs font-bold text-slate-400">{{ pub.year }}</span>
-                    </div>
-
-                    <h4 class="font-bold text-slate-900 text-base mb-1 leading-snug">{{ pub.title }}</h4>
-                    <p class="text-xs sm:text-sm text-slate-600 mb-1">{{ pub.authors }}</p>
-                    <p class="text-sm text-slate-500 italic mb-3">{{ pub.journal }}</p>
-
-                    <div class="flex gap-2">
-                        {% if pub.paper_link and pub.paper_link != "#" %}
-                        <a href="{{ pub.paper_link }}" target="_blank" class="text-[10px] bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-bold hover:bg-primary-700 hover:text-white transition-colors">
-                            <i class="fa-solid fa-file-pdf mr-1"></i> Paper
-                        </a>
-                        {% endif %}
-                        {% if pub.code_link and pub.code_link != "" %}
-                        <a href="{{ pub.code_link }}" target="_blank" class="text-[10px] bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 font-bold hover:bg-primary-700 hover:text-white transition-colors">
-                            <i class="fa-brands fa-github mr-1"></i> Code
-                        </a>
-                        {% endif %}
+            <!-- 연도별 목록: 왼쪽 연도 | 오른쪽 논문들 -->
+            <div id="pub-list">
+                {% assign pub_groups = pubs | group_by: "year" %}
+                {% for g in pub_groups %}
+                <div class="pub-year-group" data-group-year="{{ g.name }}">
+                    <h3 class="pub-year-label">{% if g.name and g.name != "" %}{{ g.name }}{% else %}<span class="ko-only">연도 미상</span><span class="en-only">Undated</span>{% endif %}</h3>
+                    <div class="pub-year-items">
+                        {% for pub in g.items %}
+                        <!-- 제목을 누르면 게재지 전체·관련 연구·링크가 펼쳐집니다 -->
+                        <article class="pub-item"
+                             data-category="{{ pub.category }}"
+                             data-title="{{ pub.title | downcase | escape }}"
+                             data-journal="{{ pub.journal | downcase | escape }}"
+                             data-authors="{{ pub.authors | strip_html | downcase | escape }}"
+                             data-year="{{ pub.year }}">
+                            <button type="button" class="pub-toggle" aria-expanded="false" aria-controls="pub-body-{{ g.name }}-{{ forloop.index }}">
+                                <span class="pub-main">
+                                    <span class="pub-title">{{ pub.title }}</span>
+                                    {% if pub.authors %}<span class="pub-authors">{{ pub.authors }}</span>{% endif %}
+                                    <span class="pub-meta"><span class="pub-cat pub-cat-{{ pub.category | downcase }}">{{ pub.category }}</span>{% if pub.journal %}<span class="pub-venue-short">{{ pub.journal | split: '(' | first | strip }}</span>{% endif %}</span>
+                                </span>
+                                <span class="pub-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+                            </button>
+                            <div class="pub-body" id="pub-body-{{ g.name }}-{{ forloop.index }}" role="region" aria-label="{{ pub.title | escape }} 상세 정보" data-en-aria-label="{{ pub.title | escape }} details">
+                                <div class="pub-body-inner">
+                                    <dl class="pub-detail">
+                                        {% if pub.journal %}
+                                        <dt>Venue</dt>
+                                        <dd class="italic">{{ pub.journal }}</dd>
+                                        {% endif %}
+                                        <dt class="pub-topics-label" hidden>Research</dt>
+                                        <dd class="pub-topics flex flex-wrap gap-2" hidden></dd>
+                                        <dt>Links</dt>
+                                        <dd class="flex flex-wrap gap-2">
+                                            {% if pub.paper_link and pub.paper_link != "#" %}<a href="{{ pub.paper_link }}" target="_blank" rel="noopener" class="contact-chip"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Paper</a>{% endif %}
+                                            {% if pub.code_link and pub.code_link != "" %}<a href="{{ pub.code_link }}" target="_blank" rel="noopener" class="contact-chip"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>{% endif %}
+                                            <a href="https://scholar.google.com/scholar?q={{ pub.title | url_encode }}" target="_blank" rel="noopener" class="contact-chip"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Google Scholar</a>
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
                     </div>
                 </div>
                 {% endfor %}
@@ -425,52 +629,105 @@ layout: null
         </section>
 
         <!-- TEACHING SECTION -->
+        <!-- 내용은 _data/portfolio.yml 의 teaching 에서 수정합니다. (학부 / 대학원으로 자동 묶음) -->
         <section id="teaching" class="page-section">
-            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-8 flex items-center gap-3">
-                <i class="fa-solid fa-chalkboard-user text-primary-600 text-xl not-italic"></i> Teaching
-            </h2>
-            <div class="bg-primary-900 text-white p-6 sm:p-10 rounded-2xl relative overflow-hidden">
-                <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10">
-                    <div class="space-y-4">
-                        <h3 class="text-lg sm:text-xl font-bold text-primary-200 uppercase kicker">Undergraduate</h3>
-                        <ul class="dot-timeline opacity-90 text-sm sm:text-base">
-                            {% for course in site.data.portfolio.teaching.undergraduate %}
-                            <li>{{ course }}</li>
+            {% assign tch = site.data.portfolio.teaching %}
+            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-2">Teaching</h2>
+            {% if tch.intro %}
+            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-8"><span class="ko-only">{{ tch.intro }}</span><span class="en-only">{{ tch.intro_en | default: tch.intro }}</span></p>
+            {% endif %}
+
+            {% assign levels = "undergraduate,graduate" | split: "," %}
+            {% for lv in levels %}
+            {% assign lv_courses = tch.courses | where: "level", lv %}
+            {% if lv_courses.size > 0 %}
+            <div class="tch-row">
+                <h3 class="tch-row-title">
+                    {% if lv == "graduate" %}<span class="ko-only">대학원</span><span class="en-only">Graduate</span>{% else %}<span class="ko-only">학부</span><span class="en-only">Undergraduate</span>{% endif %}
+                    <span class="rs-row-count">{{ lv_courses.size }}</span>
+                </h3>
+                <ol class="tch-list">
+                    {% for c in lv_courses %}
+                    <li class="tch-course{% if c.status == 'planned' %} is-planned{% endif %}" data-reveal>
+                        <div class="tch-course-head">
+                            <h4 class="tch-course-title"><span class="ko-only">{{ c.title_ko | default: c.title }}</span><span class="en-only">{{ c.title }}</span></h4>
+                            {% if c.status == "planned" %}<span class="course-planned"><span class="ko-only">개설 예정</span><span class="en-only">Planned</span></span>{% endif %}
+                        </div>
+                        {% if c.title_ko %}<p class="course-sub"><span class="ko-only">{{ c.title }}</span><span class="en-only">{{ c.title_ko }}</span></p>{% endif %}
+                        {% if c.description %}<p class="tch-desc"><span class="ko-only">{{ c.description }}</span><span class="en-only">{{ c.description_en | default: c.description }}</span></p>{% endif %}
+                        <div class="tch-foot">
+                            {% if c.keywords.size > 0 %}
+                            <ul class="course-tags">{% for k in c.keywords %}<li>{{ k }}</li>{% endfor %}</ul>
+                            {% endif %}
+                            {% for n in c.research %}
+                            {% assign ri = n | minus: 1 %}
+                            {% assign r = site.data.portfolio.researches[ri] %}
+                            {% if r %}
+                            <button type="button" class="course-research-link" onclick="openResearch({{ ri }})">
+                                {% if r.icon contains "fa-" %}<i class="fa-solid {{ r.icon }}" aria-hidden="true"></i>{% else %}<span class="picto" style="--picto: url('{{ '/assets/images/pictos/' | append: r.icon | append: '.svg' | relative_url }}')" aria-hidden="true"></span>{% endif %}
+                                <span><span class="ko-only">{{ r.title | split: " (" | first }}</span><span class="en-only">{{ r.title | split: " (" | last | remove: ")" }}</span></span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </button>
+                            {% endif %}
                             {% endfor %}
-                        </ul>
-                    </div>
-                    <div class="space-y-4">
-                        <h3 class="text-lg sm:text-xl font-bold text-primary-200 uppercase kicker">Graduate</h3>
-                        <ul class="dot-timeline opacity-90 text-sm sm:text-base">
-                            {% for course in site.data.portfolio.teaching.graduate %}
-                            <li>{{ course }}</li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                <div class="absolute top-0 right-0 p-10 opacity-[0.06] hidden sm:block">
-                    <i class="fa-solid fa-graduation-cap text-[9rem]"></i>
-                </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
             </div>
+            {% endif %}
+            {% endfor %}
         </section>
 
         <!-- CONTACT SECTION -->
+        <!-- 내용은 _data/portfolio.yml 의 contact / profile 에서 수정합니다. -->
         <section id="contact" class="page-section">
-            <div class="max-w-2xl mx-auto text-center space-y-6 bg-slate-50 p-6 sm:p-12 rounded-2xl border border-slate-200">
-                <span class="inline-block text-xs font-bold uppercase kicker text-primary-700 bg-primary-50 px-3 py-1.5 rounded-full">
-                    <i class="fa-solid fa-graduation-cap"></i> 대학원생 및 공동연구 문의 환영
-                </span>
-                <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900">Get in Touch</h2>
-                <p class="text-slate-600 text-sm sm:text-base">공동 연구 및 대학원 진학 문의는 아래 이메일로 상시 연락 가능합니다.</p>
-                <div class="space-y-4 text-sm sm:text-lg pt-2">
-                    <p class="flex items-center justify-center gap-3 text-slate-700 break-all px-2">
-                        <i class="fa-solid fa-envelope text-primary-600 flex-shrink-0"></i> {{ site.data.portfolio.profile.email }}
-                    </p>
-                    <p class="flex items-center justify-center gap-3 text-slate-700">
-                        <i class="fa-solid fa-location-dot text-primary-600 flex-shrink-0"></i> {{ site.data.portfolio.profile.location }}, {{ site.data.portfolio.profile.university }}
-                    </p>
+            {% assign ct = site.data.portfolio.contact %}
+            {% assign pf = site.data.portfolio.profile %}
+            <h2 class="font-sans font-extrabold tracking-tight text-2xl sm:text-3xl text-slate-900 mb-2">Contact</h2>
+            {% if ct.intro %}<p class="text-slate-600 text-sm sm:text-base max-w-2xl mb-8"><span class="ko-only">{{ ct.intro }}</span><span class="en-only">{{ ct.intro_en | default: ct.intro }}</span></p>{% endif %}
+
+            <!-- 이메일 -->
+            <div class="ct-row" data-reveal>
+                <h3 class="ct-row-title"><span class="ko-only">이메일</span><span class="en-only">Email</span></h3>
+                <div>
+                    <a href="mailto:{{ pf.email }}" class="contact-email">{{ pf.email }}</a>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <a href="mailto:{{ pf.email }}" class="contact-btn-primary"><i class="fa-regular fa-envelope" aria-hidden="true"></i> <span class="ko-only">메일 보내기</span><span class="en-only">Send email</span></a>
+                        <button type="button" class="rs-btn" data-copy="{{ pf.email }}" aria-label="이메일 주소 복사" data-en-aria-label="Copy email address"><i class="fa-regular fa-copy" aria-hidden="true"></i> <span class="ko-only">주소 복사</span><span class="en-only">Copy address</span></button>
+                    </div>
                 </div>
             </div>
+
+            <!-- 연구실 위치 -->
+            <div class="ct-row" data-reveal>
+                <h3 class="ct-row-title"><span class="ko-only">연구실</span><span class="en-only">Office</span></h3>
+                <div>
+                    <p class="contact-value"><span class="ko-only">{{ pf.location }}</span><span class="en-only">{{ pf.location_en | default: pf.location }}</span></p>
+                    <p class="text-sm text-slate-500 mt-1"><span class="ko-only">{{ pf.department }}</span><span class="en-only">{{ pf.department_en | default: pf.department }}</span>, <span class="ko-only">{{ pf.university }}</span><span class="en-only">{{ pf.university_en | default: pf.university }}</span></p>
+                    {% if ct.map_links %}
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        {% for m in ct.map_links %}
+                        <a href="{{ m.url }}" target="_blank" rel="noopener" class="contact-chip"><span class="ko-only">{{ m.label }}</span><span class="en-only">{{ m.label_en | default: m.label }}</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i></a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if pf.scholar_url %}
+            <!-- 연구 실적 -->
+            <div class="ct-row" data-reveal>
+                <h3 class="ct-row-title"><span class="ko-only">연구 실적</span><span class="en-only">Research Profile</span></h3>
+                <div>
+                    <p class="contact-value">Google Scholar</p>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <a href="{{ pf.scholar_url }}" target="_blank" rel="noopener" class="contact-chip"><span class="ko-only">프로필 보기</span><span class="en-only">View profile</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i></a>
+                        <button type="button" class="contact-chip" onclick="showPage('publications')"><span class="ko-only">이 사이트의 논문 목록</span><span class="en-only">Publications on this site</span> <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </section>
 
     </main>
@@ -528,7 +785,7 @@ layout: null
         });
 
         // 2. SPA 페이지 전환 시스템
-        function showPage(pageId) {
+        function showPage(pageId, fromHistory) {
             document.querySelectorAll('.page-section').forEach(section => section.classList.remove('active'));
             document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
             document.querySelectorAll('.mobile-nav-link').forEach(link => link.classList.remove('active'));
@@ -544,33 +801,44 @@ layout: null
 
             closeMobileMenu();
 
+            // 주소창(#about 등)을 갱신해 뒤로가기/앞으로가기와 링크 공유가 되도록 함
+            if (!fromHistory && targetSection && location.hash !== '#' + pageId) {
+                history.pushState({ page: pageId }, '', '#' + pageId);
+            }
+            document.dispatchEvent(new CustomEvent('page:shown', { detail: pageId }));
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // URL 해시 동기화
-        window.addEventListener('load', () => {
+        // URL 해시 동기화 (처음 접속 + 뒤로가기/앞으로가기)
+        const PAGES = ['home', 'about', 'research', 'publications', 'teaching', 'contact'];
+        function pageFromHash() {
             const hash = window.location.hash.replace('#', '');
-            if (['home', 'about', 'research', 'publications', 'teaching', 'contact'].includes(hash)) {
-                showPage(hash);
-            }
+            return PAGES.includes(hash) ? hash : 'home';
+        }
+        window.addEventListener('load', () => {
+            if (window.location.hash) showPage(pageFromHash(), true);
         });
+        window.addEventListener('popstate', () => showPage(pageFromHash(), true));
 
-        // 3. 논문 카테고리 필터 및 실시간 검색 시스템 (디바운스 적용으로 타이핑 중 불필요한 재계산 방지)
+        // 3. 논문 필터: 종류 · 연구 주제 · 연도(그래프) · 검색어 (검색은 디바운스 적용)
         let currentCategory = 'all';
+        let currentYear = null;   // 연도 그래프에서 선택한 연도
+        let currentTopic = '';    // 연구 주제 번호 ('' = 전체)
         let searchDebounceTimer = null;
 
         function filterPubs(category, btnElement) {
             currentCategory = category;
-            document.querySelectorAll('.pub-filter-btn').forEach(btn => {
-                btn.classList.remove('bg-primary-700', 'text-white');
-                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-                btn.setAttribute('aria-pressed', 'false');
-            });
-            btnElement.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
-            btnElement.classList.add('bg-primary-700', 'text-white');
-            btnElement.setAttribute('aria-pressed', 'true');
+            document.querySelectorAll('.pub-filter-btn').forEach(btn => btn.setAttribute('aria-pressed', btn === btnElement ? 'true' : 'false'));
             applyFilters();
         }
+
+        function filterTopic(topic) {
+            currentTopic = topic;
+            document.querySelectorAll('.pub-topic-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === topic ? 'true' : 'false'));
+            applyFilters();
+        }
+        document.querySelectorAll('.pub-topic-btn').forEach(b => b.addEventListener('click', () => filterTopic(b.dataset.topic)));
 
         function searchPubs() {
             clearTimeout(searchDebounceTimer);
@@ -578,27 +846,91 @@ layout: null
         }
 
         function applyFilters() {
-            const searchQuery = document.getElementById('pub-search-input').value.toLowerCase();
-            const items = document.querySelectorAll('.pub-item');
-            const emptyState = document.getElementById('pub-empty-state');
+            const q = document.getElementById('pub-search-input').value.trim().toLowerCase();
             let visibleCount = 0;
-
-            items.forEach(item => {
-                const itemCategory = item.getAttribute('data-category');
-                const itemTitle = item.getAttribute('data-title');
-                const itemJournal = item.getAttribute('data-journal');
-                const itemYear = item.getAttribute('data-year');
-
-                const matchesCategory = (currentCategory === 'all' || itemCategory === currentCategory);
-                const matchesSearch = itemTitle.includes(searchQuery) || itemJournal.includes(searchQuery) || itemYear.includes(searchQuery);
-                const isVisible = matchesCategory && matchesSearch;
-
-                item.style.display = isVisible ? 'block' : 'none';
-                if (isVisible) visibleCount++;
+            document.querySelectorAll('.pub-item').forEach(item => {
+                const d = item.dataset;
+                const ok = (currentCategory === 'all' || d.category === currentCategory)
+                    && (!currentYear || d.year === currentYear)
+                    && (currentTopic === '' || (d.topics || '').split(',').includes(currentTopic))
+                    && (!q || d.title.includes(q) || d.journal.includes(q) || (d.authors || '').includes(q) || d.year.includes(q));
+                item.hidden = !ok;
+                if (ok) visibleCount++;
             });
-
-            emptyState.classList.toggle('hidden', visibleCount !== 0);
+            // 보이는 논문이 없는 연도 묶음은 통째로 숨김
+            document.querySelectorAll('.pub-year-group').forEach(g => {
+                g.hidden = !g.querySelector('.pub-item:not([hidden])');
+            });
+            document.getElementById('pub-empty-state').classList.toggle('hidden', visibleCount !== 0);
+            const countEl = document.getElementById('pub-count');
+            if (countEl) countEl.textContent = visibleCount;
+            document.dispatchEvent(new CustomEvent('pubs:filtered', { detail: { year: currentYear } }));
         }
+        function setPubYear(year) {
+            currentYear = (year && year !== currentYear) ? year : null;
+            applyFilters();
+        }
+
+        // 4. 논문 항목 펼치기/접기
+        function setPubOpen(item, open) {
+            item.classList.toggle('is-open', open);
+            item.querySelector('.pub-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        document.querySelectorAll('.pub-item').forEach(item => {
+            item.querySelector('.pub-toggle').addEventListener('click', () => {
+                setPubOpen(item, !item.classList.contains('is-open'));
+            });
+        });
+
+        // 다른 곳(홈 · Research)에서 특정 논문을 펼친 상태로 열기
+        function openPublication(title, year) {
+            showPage('publications');
+            const allBtn = document.querySelector('.pub-filter-btn');
+            currentYear = null;
+            currentTopic = '';
+            document.querySelectorAll('.pub-topic-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === '' ? 'true' : 'false'));
+            if (allBtn) filterPubs('all', allBtn);
+            document.getElementById('pub-search-input').value = '';
+            applyFilters();
+            const key = String(title || '').toLowerCase();
+            const items = [...document.querySelectorAll('.pub-item')];
+            const target = items.find(i => i.dataset.title === key && (!year || i.dataset.year === String(year)))
+                        || items.find(i => i.dataset.title === key);
+            if (!target) return;
+            setPubOpen(target, true);
+            setTimeout(() => {
+                const top = target.getBoundingClientRect().top + window.pageYOffset - 96;
+                window.scrollTo({ top, behavior: 'smooth' });
+                target.classList.remove('is-flash'); void target.offsetWidth; target.classList.add('is-flash');
+            }, 60);
+        }
+
+        // 펼친 영역에 '관련 연구 주제' 표시 (assets/js/research.js 가 준비되면 채움)
+        document.addEventListener('research:ready', () => {
+            if (typeof window.researchTopicsForTitle !== 'function') return;
+            document.querySelectorAll('.pub-item').forEach(item => {
+                const topics = window.researchTopicsForTitle(item.dataset.title);
+                item.dataset.topics = topics.map(t => String(t.index)).join(',');
+                if (!topics.length) return;
+                const dd = item.querySelector('.pub-topics');
+                topics.forEach(t => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors';
+                    b.className += ' inline-flex items-center gap-1.5';
+                    b.innerHTML = window.researchIconHTML ? window.researchIconHTML(t.icon) : '';
+                    const ko = document.createElement('span'); ko.className = 'ko-only'; ko.textContent = t.title;
+                    const en = document.createElement('span'); en.className = 'en-only'; en.textContent = t.title_en;
+                    b.append(ko, en);
+                    b.addEventListener('click', () => window.selectResearchTopic(t.index));
+                    dd.appendChild(b);
+                });
+                dd.hidden = false;
+                item.querySelector('.pub-topics-label').hidden = false;
+            });
+        });
     </script>
+    <script src="{{ '/assets/js/research.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/site.js' | relative_url }}" defer></script>
 </body>
 </html>

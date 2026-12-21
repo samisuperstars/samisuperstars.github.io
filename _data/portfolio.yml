@@ -6,6 +6,13 @@ site_settings:
 
 
 # =========================================================
+# ★ 영문/한글 전환 안내
+#   화면 오른쪽 위 KO/EN 버튼으로 언어를 바꿀 수 있습니다.
+#   항목 이름 뒤에 _en 이 붙은 값(예: home_description_en)이 영문 화면에 표시됩니다.
+#   _en 값을 비워두거나 지우면 영문 화면에서도 한글 내용이 그대로 보입니다.
+# =========================================================
+
+# =========================================================
 # 1. 인적 사항 및 기본 정보 (Home & About)
 # =========================================================
 profile:
@@ -13,8 +20,11 @@ profile:
   english_name: "Samyeon Kim"
   title: "Associate Professor"
   department: "산업공학과"
+  department_en: "Department of Industrial Engineering"
   university: "전남대학교"
+  university_en: "Chonnam National University"
   location: "공학1A관 412호"
+  location_en: "Room 412, Engineering Building 1A"
   email: "samkim@jnu.ac.kr"
 
   # 사진 경로 (assets/images/ 폴더 기준)
@@ -27,10 +37,21 @@ profile:
 
   # 홈 메인 문구
   hero_title: "A Better World by Design"
-  home_description: "시스템 복잡성을 낮추고 생애주기 효율을 높이는 최신 연구 성과와 교육 활동을 공유합니다."
+  # 홈 첫 화면 소개 문구 (\n 을 넣으면 그 자리에서 줄이 바뀝니다)
+  home_description: "더 단순한 제품, 더 똑똑한 제조, 더 지속가능한 생애주기.\n우리는 시스템 레벨 설계로 그 답을 찾습니다."
+  home_description_en: "Simpler products. Smarter manufacturing. More sustainable lifecycles.\nWe find the answers through system-level design."
+
+  # 홈 화면 맨 아래 '함께 연구하기' 안내 띠 (지우면 표시되지 않음)
+  recruit:
+    kicker: "Join the Lab"
+    title: "함께 연구할 대학원생과 연구원을 찾습니다"
+    title_en: "We're looking for graduate students and researchers"
+    text: "제품 설계, 적층제조, 지속가능한 제조, AI 기반 설계 자동화에 관심 있는 분은 언제든 연락 주세요."
+    text_en: "If you're interested in product design, additive manufacturing, sustainable manufacturing or AI-driven design automation, we'd love to hear from you."
 
   # 약력 / 소개 문구
-  biography: ""
+  biography: "전남대학교 산업공학과 부교수로, 싱가포르 난양공과대학교(NTU)에서 산업공학 박사 학위를 받았습니다. 싱가포르 기술디자인대학교(SUTD) 박사후연구원, 미국 국립표준기술연구소(NIST) 객원연구원, 전주대학교 기계공학과 교수를 거쳐, 적층제조를 위한 설계, 지식 기반 공학, 지속가능한 제품 설계를 연구하고 있습니다. ISO와 ASTM의 적층제조 표준화 활동에도 참여하고 있습니다."
+  biography_en: "Samyeon Kim is an Associate Professor of Industrial Engineering at Chonnam National University. Prof. Kim received a Ph.D. in Industrial Engineering from Nanyang Technological University, Singapore, and was a postdoctoral research fellow at the Singapore University of Technology and Design, a guest researcher at the U.S. National Institute of Standards and Technology (NIST), and a faculty member at Jeonju University. Prof. Kim's research covers design for additive manufacturing, knowledge-based engineering and sustainable product design, with active contributions to additive manufacturing standards at ISO and ASTM."
 
   # 학력
   education:
@@ -46,13 +67,63 @@ profile:
     - "Network Science in Product Design"
     - "Redesign/Remanufacturing for Green Technologies (Sustainable Design/Manufacturing)"
 
-  # 경력
+  # 경력 (위에서부터 최신 순). current: true 면 '현재' 표시
   experience:
-    - "전남대학교, 산업공학과, 부교수 (2026.03~현재)"
-    - "전주대학교, 기계공학과, 조교수 (2020.08~2026.02)"
-    - "싱가폴 기술 디자인 대학교 (Singapore University of Technology and Design), 디지털 제조 및 설계 센터, 박사후연구원 (2017.05~2020.08)"
-    - "미국 국립표준기술연구소 (NIST), Systems Integration Division, Guest Researcher (2017.10~2018.01)"
-    - "싱가폴 3D 프린팅 센터, 연구원 (2016.10~2017.05)"
+    - period: "2026.03 – 현재"
+      period_en: "Mar 2026 – Present"
+      role: "부교수"
+      role_en: "Associate Professor"
+      org: "전남대학교 산업공학과"
+      org_en: "Department of Industrial Engineering, Chonnam National University"
+      current: true
+    - period: "2020.08 – 2026.02"
+      period_en: "Aug 2020 – Feb 2026"
+      role: "조교수"
+      role_en: "Assistant Professor"
+      org: "전주대학교 기계공학과"
+      org_en: "Department of Mechanical Engineering, Jeonju University"
+    - period: "2017.05 – 2020.08"
+      period_en: "May 2017 – Aug 2020"
+      role: "박사후연구원"
+      role_en: "Postdoctoral Research Fellow"
+      org: "싱가폴 기술 디자인 대학교 (SUTD), 디지털 제조 및 설계 센터"
+      org_en: "Digital Manufacturing and Design (DManD) Centre, Singapore University of Technology and Design"
+    - period: "2017.10 – 2018.01"
+      period_en: "Oct 2017 – Jan 2018"
+      role: "Guest Researcher"
+      role_en: "Guest Researcher"
+      org: "미국 국립표준기술연구소 (NIST), Systems Integration Division"
+      org_en: "Systems Integration Division, National Institute of Standards and Technology (NIST), USA"
+    - period: "2016.10 – 2017.05"
+      period_en: "Oct 2016 – May 2017"
+      role: "연구원"
+      role_en: "Research Engineer"
+      org: "싱가폴 3D 프린팅 센터"
+      org_en: "Singapore Centre for 3D Printing (SC3DP)"
+
+  # About 페이지 '학회 · 표준화 활동' 맨 위에 크게 보여줄 대표 활동 (로고와 함께)
+  #   logo: assets/images/logos/ 안의 파일 경로. 비워두면 글자만 표시
+  service_highlights:
+    - logo: "/assets/images/logos/iso.png"
+      title: "ISO/TC 261 적층제조 전문위원"
+      title_en: "Expert, ISO/TC 261 Additive Manufacturing"
+      period: "2026 – 현재"
+      period_en: "2026 – Present"
+    - logo: "/assets/images/logos/astm.svg"
+      title: "ASTM F42.04 설계 분과위원"
+      title_en: "Member, ASTM F42.04 Subcommittee on Design"
+      period: "2018 – 2023"
+      period_en: "2018 – 2023"
+    - logo: "/assets/images/logos/ksme.png"
+      title: "대한기계학회 논문집 A & B 부편집인"
+      title_en: "Associate Editor, Transactions of the KSME A & B"
+      period: "2024 – 현재"
+      period_en: "2024 – Present"
+    - logo: "/assets/images/logos/lg.svg"
+      title: "LG전자 자문위원"
+      title_en: "Advisory Committee Member, LG Electronics"
+      period: "2023 – 현재"
+      period_en: "2023 – Present"
 
   # 학회활동 (카테고리별로 묶어서 표시됩니다)
   professional_service:
@@ -60,15 +131,31 @@ profile:
       - "대한산업공학회, 모듈라디자인연구회, 이사 (2023.05~현재)"
       - "대한기계학회, 생산 및 설계공학부문, 재무이사 (2024.01~현재)"
       - "대한기계학회, 스마트적층제조연구회, 재무이사 (2023.01~현재)"
-    Editor:
+    편집위원:
       - "대한기계학회 논문집 A & B, 부편집인 (2024.01~현재)"
-    Organizer:
+    조직위원:
       - "대한기계학회 학술대회, 운영위원"
       - "대한기계학회 스마트적층제조연구회 & 방산중소벤처기업협회, K-방산 국제 표준인증 제도 발전과 적층제조 기술 적용 방안 대토론회, 2025년 9월9일, 운영위원/발제자"
       - "The 2nd International Conference on Design for 3D Printing (ICD3DP2023), 2023년 10월 18 to 21일, 운영위원 (재무이사)"
     기업경험:
       - "LG 전자 자문위원 (2023~현재)"
       - "ASME 압력용기 설계 및 제작 (BPVC) 컨설팅 지원 (2007~2010)"
+
+  # 학회활동 (영문) — 카테고리 이름과 순서를 위와 맞춰 작성
+  professional_service_en:
+    Societies:
+      - "Director, Modular Design Research Group, Korean Institute of Industrial Engineers (May 2023 – Present)"
+      - "Treasurer, Production and Design Engineering Division, Korean Society of Mechanical Engineers (Jan 2024 – Present)"
+      - "Treasurer, Smart Additive Manufacturing Research Group, Korean Society of Mechanical Engineers (Jan 2023 – Present)"
+    Editorial:
+      - "Associate Editor, Transactions of the Korean Society of Mechanical Engineers A & B (Jan 2024 – Present)"
+    Organizing:
+      - "Organizing Committee Member, KSME Annual Conference"
+      - "Organizing Committee Member and Presenter, Forum on International Standard Certification for K-Defense and the Application of Additive Manufacturing, hosted by the KSME Smart Additive Manufacturing Research Group and the Korea Defense Industry SME Association (Sep 9, 2025)"
+      - "Organizing Committee Member (Treasurer), 2nd International Conference on Design for 3D Printing (ICD3DP 2023) (Oct 18–21, 2023)"
+    Industry:
+      - "Advisory Committee Member, LG Electronics (2023 – Present)"
+      - "Consultant, ASME Boiler and Pressure Vessel Code (BPVC) design and fabrication (2007 – 2010)"
 
   # 표준화 활동 (일반 항목은 문자열로, 세부 활동이 있으면 main/details로 작성)
   standard:
@@ -80,25 +167,246 @@ profile:
     - "ASTM F42.04 Design Committee, Member (2018.08~2023.01)"
     - "ASTM Center of Excellence (CoE), Member (2018.08~2023.01)"
 
+  # 표준화 활동 (영문) — 위 standard와 같은 순서로 작성
+  standard_en:
+    - "Expert, ISO/TC 261 Additive Manufacturing (Jan 2026 – Present)"
+    - main: "Member, Additive Manufacturing Technical Committee, Enterprise Singapore (Aug 2018 – Present)"
+      details:
+        - "Contributed to the development of Singapore Standard SS 666:2020, Qualification of parts printed by metal additive manufacturing"
+        - "Contributed to Technical Reference TR 70:2019, Guidelines on the selection criteria for metal additive manufacturing processes, among other documents"
+    - "Member, ASTM F42.04 Subcommittee on Design (Aug 2018 – Jan 2023)"
+    - "Member, ASTM International Additive Manufacturing Center of Excellence (AM CoE) (Aug 2018 – Jan 2023)"
+
+  # About 페이지에서 왼쪽 → 오른쪽으로 흘러가는 기관 로고 띠
+  #   image: 로고 이미지 경로 (assets/images/logos/ 폴더). 비워두면 이름(short)이 글자로 표시됩니다.
+  #   로고는 각 기관 공식 홈페이지에서 받은 파일입니다. (ISO는 공식 헬프데스크 helpdesk.iso.org 에서 받음)
+  affiliations:
+    - short: "JNU"
+      name: "전남대학교"
+      name_en: "Chonnam National University"
+      image: "/assets/images/logos/jnu.svg"
+    - short: "NTU"
+      name: "Nanyang Technological University"
+      image: "/assets/images/logos/ntu.png"
+    - short: "SUTD"
+      name: "Singapore University of Technology and Design"
+      image: "/assets/images/logos/sutd.png"
+    - short: "NIST"
+      name: "National Institute of Standards and Technology"
+      image: "/assets/images/logos/nist.svg"
+    - short: "JBNU"
+      name: "전북대학교"
+      name_en: "Jeonbuk National University"
+      image: "/assets/images/logos/jbnu.svg"
+    - short: "JJU"
+      name: "전주대학교"
+      name_en: "Jeonju University"
+      image: "/assets/images/logos/jju.svg"
+    - short: "ISO TC261"
+      name: "ISO Additive Manufacturing"
+      image: "/assets/images/logos/iso.png"
+    - short: "ASTM F42"
+      name: "ASTM Additive Manufacturing"
+      image: "/assets/images/logos/astm.svg"
+    - short: "KSME"
+      name: "대한기계학회"
+      name_en: "Korean Society of Mechanical Engineers"
+      image: "/assets/images/logos/ksme.png"
+    - short: "KIIE"
+      name: "대한산업공학회"
+      name_en: "Korean Institute of Industrial Engineers"
+      image: "/assets/images/logos/kiie.png"
+    - short: "LG Electronics"
+      name: "LG전자"
+      name_en: "LG Electronics"
+      image: "/assets/images/logos/lg.svg"
+
+# =========================================================
+# 1-b. 연락처 페이지 (Contact)
+# =========================================================
+#   map_links: 연구실 위치 지도 링크 (여러 개 가능)
+contact:
+  intro: "대학원 진학, 학부연구생 참여, 공동연구·산학협력 문의를 환영합니다. 편하게 메일 주세요."
+  intro_en: "We welcome inquiries about graduate admission, undergraduate research and research or industry collaboration. Feel free to reach out by email."
+  map_links:
+    - label: "네이버 지도"
+      label_en: "Naver Map"
+      url: "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%ED%95%99%EA%B5%90%20%EA%B3%B5%ED%95%991A%EA%B4%80"
+    - label: "Google 지도"
+      label_en: "Google Maps"
+      url: "https://www.google.com/maps/search/?api=1&query=Chonnam+National+University+Engineering+Building+1A"
+
 # =========================================================
 # 2. 연구 분야 (Research)
 # =========================================================
-# diagram: assets/images/research/ 안의 svg 파일 경로입니다. 비워두면 다이어그램 없이 글만 표시됩니다.
+# Research 페이지는 인터랙티브하게 동작합니다. 아래 값만 고치면 화면이 자동으로 바뀝니다.
+#
+# [research_scope] 상단 벤 다이어그램 (원 3개 고정)
+#   - key: 영문 소문자 식별자 (researches의 domains 에서 이 값을 사용)
+#   - name / english / description: 원을 눌렀을 때 오른쪽 패널에 보이는 글
+research_scope:
+  center_title: "GREEN Design Lab"
+  center_text: "공학설계 · 시스템 공학 · 지속가능성, 세 분야가 만나는 지점에서 Mass Customization을 위한 시스템 레벨 설계를 연구합니다."
+  center_text_en: "At the intersection of engineering design, systems engineering and sustainability, we study system-level design for mass customization."
+  domains:
+    - key: "design"
+      name: "공학설계"
+      english: "Engineering Design"
+      description: "요구사항에서 출발해 제품의 기능·형상·구조를 체계적으로 도출하는 설계 방법론. 적층제조를 위한 설계(DfAM), 부품 통합·분해 등 첨단 제조공정을 고려한 설계를 다룹니다."
+      description_en: "We develop design methods that systematically derive a product's function, form and structure from its requirements, including design for additive manufacturing (DfAM) and part consolidation and decomposition for advanced manufacturing processes."
+    - key: "systems"
+      name: "시스템 공학"
+      english: "Systems Engineering"
+      description: "제품을 상호작용하는 부품들의 시스템으로 보고, 제품 아키텍처와 복잡도를 정량화·관리합니다. 모듈화, 제품군·플랫폼 설계, 생산라인 구성 등 시스템 레벨 의사결정을 다룹니다."
+      description_en: "We view a product as a system of interacting parts and quantify and manage its architecture and complexity, addressing system-level decisions such as modularization, product family and platform design, and production line configuration."
+    - key: "sustainability"
+      name: "지속가능성"
+      english: "Sustainability"
+      description: "생산·사용·서비스·재활용까지 제품 생애주기 전반의 환경영향을 설계 단계에서 고려합니다. 에코디자인, 재제조, 전과정평가(LCA) 기반 의사결정을 다룹니다."
+      description_en: "We account for environmental impact across the entire product lifecycle (production, use, service and recycling) from the design stage onward, through eco-design, remanufacturing and life cycle assessment (LCA)-based decision-making."
+
+# [researches] 연구 주제 (탭 하나 = 연구 주제 하나)
+#   - domains: 위 research_scope의 key 목록. 벤 다이어그램에서 원을 누르면 해당 주제가 강조됩니다.
+#   - keywords: 논문 제목에 이 단어가 들어 있으면 '관련 논문'으로 자동 표시됩니다 (대소문자 무시).
+#   - interactive: matrix(모듈화 매트릭스) / flow(단계별 흐름). 비워두면 diagram 이미지만 표시됩니다.
+#   - diagram: 자바스크립트가 꺼진 환경에서 대신 보여줄 svg 이미지
 researches:
   - title: "복잡도 관리 및 시스템 설계 (Complexity Management and System Design)"
-    icon: "fa-diagram-project" # FontAwesome 아이콘 이름
+    icon: "matrix" # assets/images/pictos/ 의 svg 파일 이름 (matrix / layers / graph). "fa-"로 시작하면 FontAwesome 아이콘
     description: "제품을 하나의 '시스템'으로 보고, 개발 초기 단계에서 발생하는 복잡성을 정량화하고 관리하는 방법론을 연구합니다. 생애주기 전반(생산·사용·서비스·재활용)에서 도출한 기준으로 부품을 체계적으로 모듈화해, 다양한 고객 요구는 만족시키면서도 복잡성과 비용은 낮추는 제품 아키텍처를 설계합니다."
+    description_en: "We view a product as a system and develop methods to quantify and manage the complexity that arises in early-stage development. Using criteria derived from the entire lifecycle (production, use, service and recycling), we systematically modularize components to create product architectures that meet diverse customer needs while reducing complexity and cost."
     diagram: "/assets/images/research/diagram-1-architecture.svg"
+    domains: ["systems", "sustainability"]
+    keywords: ["modular", "architecture", "platform", "product family", "production line", "complexity", "recovery"]
+    interactive: "matrix"
+    # 모듈 드라이버 매트릭스 예시: drivers 열 순서대로 1(해당) / 0(해당 없음)
+    # 같은 0/1 조합을 가진 부품끼리 하나의 모듈로 묶입니다.
+    matrix:
+      title: "생애주기 기반 모듈 드라이버 매트릭스"
+      title_en: "Lifecycle-based Module Driver Matrix"
+      drivers: ["생산", "사용성", "서비스", "재활용"]
+      drivers_en: ["Production", "Use", "Service", "Recycling"]
+      parts:
+        - name: "부품 C1"
+          name_en: "Part C1"
+          drivers: [1, 0, 1, 0]
+        - name: "부품 C2"
+          name_en: "Part C2"
+          drivers: [1, 0, 1, 0]
+        - name: "부품 C3"
+          name_en: "Part C3"
+          drivers: [0, 1, 0, 1]
+        - name: "부품 C4"
+          name_en: "Part C4"
+          drivers: [0, 0, 0, 1]
 
-  - title: "시스템 레벨 설계-제조 자율화 (Design-Manufacturing Automation in System Level)"
-    icon: "fa-robot"
+  - title: "시스템 레벨 설계-제조 자율화 (System-level Design and Manufacturing Automation)"
+    icon: "layers"
     description: "공학설계 (Engineering Design) 기반 창의적 제품개발을 체계적으로 수행하는 설계 방법론에 대해 연구합니다. 첨단제조공정을 고려하여 설계를 지원하는 AI 기반 설계/제조 자동화 (예, Design for Additive Manufacturing, Sustainable Manufacturing)와 같은 시스템 레벨의 설계 판단을 AI로 자동화(AX)하는 데 집중합니다. 궁극적으로는 사람의 개입을 최소화한 자율제조(Autonomous Manufacturing)를 지향합니다."
+    description_en: "We develop engineering design methodologies for systematic and creative product development. Our focus is on using AI to automate system-level design decisions (AI transformation, or AX), for example through AI-driven design and manufacturing automation that accounts for advanced processes such as additive and sustainable manufacturing. Our long-term goal is autonomous manufacturing with minimal human intervention."
     diagram: "/assets/images/research/diagram-2-automation.svg"
+    domains: ["design", "systems"]
+    keywords: ["consolidation", "decomposition", "design method", "design rule", "design algorithm", "human-machine", "multi-part", "fatigue", "mechanical properties"]
+    interactive: "flow"
+    flow:
+      input:
+        title: "설계 요구사항"
+        title_en: "Design Requirements"
+        subtitle: "무엇을 만들 것인가"
+        subtitle_en: "What to build"
+        detail: "고객 요구, 기능, 성능, 비용, 생애주기 목표 등 제품이 만족해야 할 조건을 정의합니다."
+        detail_en: "Define what the product must achieve, including customer needs, functions, performance, cost and lifecycle targets."
+      core_title: "시스템 레벨 설계자동화"
+      core_title_en: "System-level Design Automation"
+      core_subtitle: "System-level Design Automation (AX)"
+      steps:
+        - title: "부품 통합·분해 판단"
+          title_en: "Part Consolidation & Decomposition"
+          subtitle: "Part consolidation / decomposition"
+          detail: "어떤 부품을 하나로 합치고(통합) 어떤 부품을 나눌지(분해)를 제조성·조립성·생애주기 관점에서 판단합니다."
+          subtitle_en: "Deciding which parts to merge or split"
+          detail_en: "Decide which parts to merge into one (consolidation) and which to split apart (decomposition), considering manufacturability, assembly and the full lifecycle."
+        - title: "AI 기반 설계 규칙 학습"
+          title_en: "AI-driven Design Rule Learning"
+          subtitle: "지식그래프 · 머신러닝 기반 규칙 추천"
+          subtitle_en: "Rules recommended via knowledge graphs & ML"
+          detail: "축적된 설계·제조 데이터에서 지식그래프와 머신러닝으로 설계 규칙을 학습하고, 설계자에게 적합한 규칙을 추천합니다."
+          detail_en: "Learn design rules from accumulated design and manufacturing data using knowledge graphs and machine learning, then recommend the most relevant rules to designers."
+        - title: "제조 적합성 평가"
+          title_en: "Manufacturability Assessment"
+          subtitle: "DfAM 관점 manufacturability 검토"
+          subtitle_en: "DfAM-based manufacturability check"
+          detail: "서포트 구조, 빌드 방향, 후처리, 피로수명 등 적층제조 관점의 제조 가능성을 평가하고 설계를 보정합니다."
+          detail_en: "Evaluate manufacturability for additive manufacturing, covering support structures, build orientation, post-processing and fatigue life, and refine the design accordingly."
+      output:
+        title: "자율제조"
+        title_en: "Autonomous Manufacturing"
+        subtitle: "Autonomous Mfg."
+        detail: "사람의 개입을 최소화한 채 설계 판단에서 제조까지 이어지는 자율제조(Autonomous Manufacturing)를 지향합니다."
+        detail_en: "We aim for autonomous manufacturing that carries design decisions through to production with minimal human intervention."
 
   - title: "지능형 설계 및 생산 (Intelligent Design and Manufacturing)"
-    icon: "fa-brain"
-    description: "전문가 암묵지를 정형화하여 Knowlege Base (지식 베이스)를 설계하고 개발합니다. 제품설계 데이터와 생산공정을 포함한 제품생산주기의 비정형 데이터를 정형화하여 메타정보를 추출하여 전문가 정보를 저장, 검색, 추출 등을 지원합니다.  Knowlege Base 은 AI의 두뇌에 해당하고, 의미기반 검색을 지원하고, 설계 및 생산의 디지털 트윈을 개발합니다."
+    icon: "graph"
+    description: "전문가 암묵지를 정형화하여 Knowledge Base (지식 베이스)를 설계하고 개발합니다. 제품설계 데이터와 생산공정을 포함한 제품생산주기의 비정형 데이터를 정형화하여 메타정보를 추출하여 전문가 정보를 저장, 검색, 추출 등을 지원합니다.  Knowledge Base는 AI의 두뇌에 해당하고, 의미기반 검색을 지원하고, 설계 및 생산의 디지털 트윈을 개발합니다."
+    description_en: "We formalize experts' tacit knowledge to design and build knowledge bases. By structuring unstructured data from across the product lifecycle, including product design data and production processes, we extract metadata that supports storing, searching and retrieving expert knowledge. Serving as the brain of AI, the knowledge base enables semantic search and underpins digital twins for design and production."
     diagram: "/assets/images/research/diagram-3-knowledge.svg"
+    domains: ["design", "sustainability"]
+    keywords: ["ontology", "knowledge", "eco-design", "life cycle assessment"]
+    interactive: "flow"
+    flow:
+      input:
+        title: "지식그래프"
+        title_en: "Knowledge Graph"
+        subtitle: "암묵지 기반 축적 지식"
+        subtitle_en: "Accumulated tacit knowledge"
+        detail: "전문가 암묵지와 설계·생산 데이터를 온톨로지/지식그래프로 정형화해 AI가 활용할 수 있는 지식 베이스를 만듭니다."
+        detail_en: "Formalize expert tacit knowledge and design and production data as ontologies and knowledge graphs, creating a knowledge base that AI can reason over."
+      core_title: "지식베이스 오케스트레이터"
+      core_title_en: "Knowledge Base Orchestrator"
+      core_subtitle: "AI Agent Orchestration & Evaluation"
+      steps:
+        - title: "설계안 생성 에이전트"
+          title_en: "Design Generation Agent"
+          subtitle: "여러 설계 대안을 병렬로 제시"
+          subtitle_en: "Proposes multiple designs in parallel"
+          detail: "지식 베이스를 바탕으로 생성 에이전트가 서로 다른 설계 대안을 동시에 제안합니다."
+          detail_en: "Drawing on the knowledge base, generation agents propose several design alternatives in parallel."
+        - title: "제조성·지속가능성 평가 에이전트"
+          title_en: "Manufacturability & Sustainability Agents"
+          subtitle: "대안별 실현 가능성 · 환경영향 평가"
+          subtitle_en: "Feasibility and environmental impact of each option"
+          detail: "평가 에이전트가 각 대안의 제조 가능성과 환경영향(LCA)을 정량적으로 평가합니다."
+          detail_en: "Evaluation agents quantitatively assess the manufacturability and environmental impact (via LCA) of each alternative."
+        - title: "결과 비교 · 최종 의사결정"
+          title_en: "Comparison & Final Decision"
+          subtitle: "에이전트 결과를 종합해 최적안 선정"
+          subtitle_en: "Combining agent results to select the best"
+          detail: "평가 결과를 가중치에 따라 종합해 최적안을 선정합니다. 아래 '직접 해보기'에서 가중치를 바꿔 보세요."
+          detail_en: "The evaluations are combined using criterion weights to select the best option. Adjust the weights in the Try it panel below."
+          highlight: true
+      output:
+        title: "M.AX 반영"
+        title_en: "Apply to M.AX"
+        subtitle: "최종 설계·제조안"
+        subtitle_en: "Final design & manufacturing plan"
+        detail: "선정된 설계·제조안을 실제 제조 현장(M.AX)에 반영하고, 그 결과는 다시 지식 베이스에 축적됩니다."
+        detail_en: "The selected plan is deployed on the shop floor through manufacturing AI transformation (M.AX), and the outcomes are fed back into the knowledge base."
+    # 의사결정 예시 (점수는 설명용 예시 값입니다, 0~100)
+    decision:
+      title: "가중치를 바꿔 최종안을 선정해 보세요"
+      title_en: "Adjust the weights to choose the final design"
+      criteria: ["제조성", "지속가능성"]
+      criteria_en: ["Manufacturability", "Sustainability"]
+      alternatives:
+        - name: "대안 A · 일체형 (부품 통합)"
+          name_en: "Option A · Consolidated"
+          scores: [62, 88]
+        - name: "대안 B · 분할형 (부품 분해)"
+          name_en: "Option B · Decomposed"
+          scores: [86, 63]
+        - name: "대안 C · 하이브리드"
+          name_en: "Option C · Hybrid"
+          scores: [76, 77]
 
 # =========================================================
 # 3. 논문 및 실적 (Publications)
@@ -343,10 +651,55 @@ publications:
 # 4. 강의 (Teaching)
 # =========================================================
 teaching:
-  undergraduate:
-    - "Special Topics in Industrial Engineering"
-    - "Production Management"
-    - "Work Systems Engineering"
-    - "Case Studies in Industrial Systems"
-  graduate:
-    - "TBD: Product Family & Platform Strategy"
+  intro: "설계와 시스템의 관점에서 산업 현장의 문제를 정의하고, 데이터와 방법론으로 해결하는 힘을 기릅니다."
+  intro_en: "We help students define real industrial problems from a design and systems perspective, and solve them with data and sound methods."
+
+  # 강의 목록 (카드 하나 = 강의 하나)
+  #   level: undergraduate(학부) / graduate(대학원)
+  #   status: planned 로 쓰면 '개설 예정' 표시. 평소에는 비워두세요.
+  #   research: 관련 연구 주제 번호 (Research의 첫 번째 = 1, 두 번째 = 2, 세 번째 = 3). 없으면 비워두세요.
+  courses:
+    - title: "Special Topics in Industrial Engineering"
+      title_ko: "산업공학특론"
+      level: "undergraduate"
+      status: ""
+      description: "적층제조, 스마트 제조, AI 기반 설계 등 산업공학의 최신 주제를 골라 깊이 있게 다룹니다."
+      description_en: "An in-depth look at emerging topics in industrial engineering, such as additive manufacturing, smart manufacturing and AI-driven design."
+      keywords: ["Smart Manufacturing", "Additive Manufacturing", "AI"]
+      research: [2]
+
+    - title: "Production Management"
+      title_ko: "생산관리"
+      level: "undergraduate"
+      status: ""
+      description: "수요예측, 생산계획, 재고관리, 일정계획 등 생산 시스템을 계획하고 운영하는 핵심 방법을 배웁니다."
+      description_en: "Core methods for planning and operating production systems, including demand forecasting, production planning, inventory control and scheduling."
+      keywords: ["Forecasting", "Planning", "Inventory"]
+      research: []
+
+    - title: "Work Systems Engineering"
+      title_ko: "작업시스템공학"
+      level: "undergraduate"
+      status: ""
+      description: "작업 방법 분석, 작업 측정, 인간공학 원리를 바탕으로 작업 시스템을 분석하고 개선합니다."
+      description_en: "Analyzing and improving work systems through methods analysis, work measurement and ergonomic principles."
+      keywords: ["Methods Analysis", "Work Measurement", "Ergonomics"]
+      research: []
+
+    - title: "Case Studies in Industrial Systems"
+      title_ko: "산업시스템 사례연구"
+      level: "undergraduate"
+      status: ""
+      description: "실제 산업 현장의 사례를 분석하고, 팀 프로젝트로 개선안을 설계해 제안합니다."
+      description_en: "Students analyze real industrial cases and design and present improvement proposals through team projects."
+      keywords: ["Case Study", "Team Project", "Problem Solving"]
+      research: [1]
+
+    - title: "Product Family & Platform Strategy"
+      title_ko: "제품군·플랫폼 전략"
+      level: "graduate"
+      status: "planned"
+      description: "모듈화와 플랫폼 기반 제품군 설계로 제품 다양성과 생산 효율을 함께 달성하는 전략을 다룹니다."
+      description_en: "Strategies for achieving both product variety and production efficiency through modularization and platform-based product family design."
+      keywords: ["Modularity", "Product Platform", "Mass Customization"]
+      research: [1]
